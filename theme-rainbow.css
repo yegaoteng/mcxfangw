@@ -1,0 +1,326 @@
+ 
+
+
+
+:root {
+  --accent: #ff7a8a;
+  --accent-hover: #ff5f6d;
+  --accent-soft: rgba(255, 122, 138, .18);
+  --text: #ffffff;
+  --text-dim: rgba(255, 255, 255, .85);
+}
+
+ 
+
+
+
+
+ 
+
+
+ 
+body {
+  background-image: linear-gradient(300deg,
+    #ff5f6d, #ffc371, #f9d423, #5fd68f,
+    #4facfe, #a06bff, #ff5f9e, #ff5f6d) !important;
+  background-size: 100% 100% !important;
+   
+
+  background-attachment: scroll !important;
+  animation: none !important;    
+}
+
+ 
+body::before {
+  content: "" !important;
+  position: fixed !important;
+  top: -6% !important; left: 0 !important;
+  width: 200% !important;
+  height: 112% !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+  opacity: 1 !important;
+  background-image: linear-gradient(90deg,
+    #ff5f6d, #ffc371, #f9d423, #5fd68f,
+    #4facfe, #a06bff, #ff5f9e, #ff5f6d) !important;
+  background-size: 50% 100% !important;
+  background-repeat: repeat-x !important;
+  background-position: 0 0 !important;
+  transform: translate3d(0, 0, 0) !important;
+  will-change: transform !important;
+  backface-visibility: hidden !important;
+   
+
+  animation: rbSlide 15s linear infinite !important;
+}
+@keyframes rbSlide {
+  0%   { transform: translate3d(0, 0, 0); }
+  25%  { transform: translate3d(-12.5%, 2.2%, 0); }
+  50%  { transform: translate3d(-25%, 0, 0); }
+  75%  { transform: translate3d(-37.5%, -2.2%, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+ 
+body::after {
+  content: "" !important;
+  position: fixed !important;
+  top: 0 !important; left: 0 !important;
+  width: 200% !important;
+  height: 100% !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+  background-image:
+    radial-gradient(circle at 18% 28%, rgba(255,  95, 109, .58), transparent 42%),
+    radial-gradient(circle at 82% 18%, rgba( 79, 172, 254, .58), transparent 42%),
+    radial-gradient(circle at 22% 78%, rgba( 95, 214, 143, .58), transparent 42%),
+    radial-gradient(circle at 78% 82%, rgba(160, 107, 255, .58), transparent 42%),
+    linear-gradient(90deg, rgba(20, 8, 32, .38), rgba(20, 8, 32, .38)) !important;
+  background-size: 50% 100%, 50% 100%, 50% 100%, 50% 100%, 50% 100% !important;
+  background-repeat: repeat-x !important;
+  background-position: 0 0 !important;
+  transform: translate3d(0, 0, 0) !important;
+  will-change: transform !important;
+  backface-visibility: hidden !important;
+  animation: rbSlideBack 21s linear infinite !important;
+}
+ 
+@keyframes rbSlideBack {
+  0%   { transform: translate3d(-50%, 0, 0); }
+  25%  { transform: translate3d(-37.5%, -1.6%, 0); }
+  50%  { transform: translate3d(-25%, 0, 0); }
+  75%  { transform: translate3d(-12.5%, 1.6%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+ 
+
+
+
+
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 34% at 34% 30%, rgba(255, 95, 158, .40), transparent 62%),
+    radial-gradient(ellipse 42% 32% at 70% 62%, rgba(79, 172, 254, .38), transparent 62%),
+    radial-gradient(ellipse 38% 30% at 26% 74%, rgba(160, 107, 255, .34), transparent 62%),
+    radial-gradient(ellipse 40% 28% at 78% 24%, rgba(95, 214, 143, .32), transparent 62%);
+}
+
+ 
+html.anim-pause::before { animation-play-state: paused !important; }
+body.anim-pause::before,
+body.anim-pause::after,
+body.anim-pause *,
+body.anim-pause {
+  animation-play-state: paused !important;
+}
+ 
+body.anim-pause .xmodal,
+body.anim-pause .xmodal *,
+body.anim-pause .sidebar,
+body.anim-pause .sidebar * {
+  animation-play-state: running !important;
+}
+
+ 
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after, html::before { animation: none !important; }
+}
+
+ 
+.hero .icon,
+.hero .sub,
+.hero .addr-tag,
+.sec-title,
+.sec-title span,
+.intro-text,
+.rules-list li,
+.stat-item .label,
+.stat-item .value,
+ 
+.motd-text,
+.motd *,
+.pl-text,
+.pl-text *,
+.players-list *,
+.footer-item h4,
+.footer-item p,
+.footer-item p a,
+.copy,
+.time-tab,
+.chart-title,
+.chart-title span,
+.v-label,
+.eclock-date,
+.eclock-time,
+.eclock-eve-time,
+.faq-q,
+.faq-a,
+.nav-tab,
+.hint,
+.xmsg,
+.side-head,
+.side-sec-t,
+.theme-item .ti-n,
+.theme-item .ti-d,
+.side-foot,
+.find-opt .fo-t,
+.find-opt .fo-d,
+.find-admin .fa-t,
+.find-admin .fa-d,
+.find-admin .fa-way,
+.monitor-stat {
+  background-image: linear-gradient(90deg,
+    #ffe0e6, #ffeecb, #dcffea, #cdeeff, #ecd9ff, #ffd9ec, #ffe0e6) !important;
+  background-size: 700% 100% !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: rainbowText 14s linear infinite !important;
+}
+@keyframes rainbowText {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 700% 50%; }
+}
+
+ 
+.hero .addr-tag,
+.sec-title,
+.eclock-time,
+.eclock-eve-time {
+  background-image: linear-gradient(90deg,
+    #ff8fa0, #ffd08a, #ffe97a, #8fe8b4, #8fd0ff, #c9a8ff, #ff9ec9, #ff8fa0) !important;
+  background-size: 900% 100% !important;
+  animation: rainbowText 9s linear infinite !important;
+}
+
+ 
+.sec-title::before {
+  background: linear-gradient(180deg, #ff5f6d, #5fd68f) !important;
+}
+
+ 
+body, .wrap, .page, .card, .intro, .faq-item,
+.me-row, .fb-item, .more-link, .xmodal, footer {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+ 
+.xinput {
+  background: rgba(20, 8, 32, .5) !important;
+  border: 1px solid rgba(255, 255, 255, .32) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  background-image: none !important;
+  animation: none !important;
+}
+.xinput::placeholder {
+  color: rgba(255, 255, 255, .6) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, .6) !important;
+  background-image: none !important;
+  animation: none !important;
+}
+
+ 
+
+
+
+
+ 
+@property --rbAng {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.liquid-glass, .card, .eclock, .eclock-eve {
+  position: relative;           
+  border-color: transparent !important;
+  background: rgba(28, 12, 40, .40) !important;
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, .26),
+    inset 0 0 0 1px rgba(255, 255, 255, .10) !important;
+  backdrop-filter: blur(7px) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(7px) saturate(1.25) !important;
+}
+
+ 
+.liquid-glass::after, .card::after,
+.eclock::after, .eclock-eve::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(from var(--rbAng),
+    #ff5f6d, #ffc371, #f9d423, #5fd68f, #4facfe, #a06bff, #ff5f9e, #ff5f6d);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: rbBorder 6s linear infinite;
+}
+@keyframes rbBorder {
+  to { --rbAng: 360deg; }
+}
+ 
+body.anim-pause .liquid-glass::after,
+body.anim-pause .card::after,
+body.anim-pause .eclock::after,
+body.anim-pause .eclock-eve::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .liquid-glass::after, .card::after,
+  .eclock::after, .eclock-eve::after { animation: none !important; }
+}
+
+ 
+.xbtn, .nav-tab.active, .mode-opt.on, .theme-item.on, .find-opt {
+  background-image: linear-gradient(120deg, #ff5f6d, #ffc371, #5fd68f, #4facfe, #a06bff) !important;
+  background-size: 300% 100% !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: #1a1020 !important;
+  color: #1a1020 !important;
+  font-weight: 700;
+  border-color: transparent !important;
+  animation: rainbowBtn 7s ease infinite !important;
+}
+.xbtn *, .nav-tab.active *, .mode-opt.on *, .theme-item.on *, .find-opt * {
+  background-image: none !important;
+  -webkit-text-fill-color: #1a1020 !important;
+  color: #1a1020 !important;
+  animation: none !important;
+}
+@keyframes rainbowBtn {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+ 
+.topbar {
+  background: rgba(20, 12, 30, .5) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+
+ 
+.sidebar {
+  background: rgba(28, 12, 40, .55) !important;
+   
+  backdrop-filter: blur(9px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(9px) saturate(1.4) !important;
+  border-left: 1px solid rgba(255, 255, 255, .24) !important;
+}
+.mode-opt, .theme-item {
+  background: rgba(255, 255, 255, .12) !important;
+  border-color: rgba(255, 255, 255, .22) !important;
+}

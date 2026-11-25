@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>问卷调查 · 小帆的服务器</title>
+<style>
+:root {
+--text: #eaf6ef; --text-dim: rgba(234,246,239,0.62);
+--accent: #5fd68f; --accent-hover: #4bc97a;
+--glass: rgba(255,255,255,0.06); --glass-border: rgba(255,255,255,0.16);
+--radius: 22px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+background: #0e1a15; color: var(--text); min-height: 100vh;
+padding: 28px 16px 60px; -webkit-font-smoothing: antialiased;
+}
+body::before {
+content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+background: linear-gradient(160deg, #0d1f17, #12301f 45%, #1a3d2b);
+}
+.wrap { max-width: 720px; margin: 0 auto; }
+.back-btn {
+display: inline-flex; align-items: center; gap: 4px; margin-bottom: 16px;
+padding: 8px 16px; background: rgba(255,255,255,0.1);
+border: 1px solid rgba(255,255,255,0.28); border-radius: 20px;
+color: var(--text); font-size: 14px; text-decoration: none; transition: background .2s;
+}
+.back-btn:hover { background: rgba(255,255,255,0.18); }
+.card {
+background: var(--glass); border: 1px solid var(--glass-border);
+border-radius: var(--radius); padding: 22px; margin-bottom: 16px;
+}
+h1 { font-size: 20px; margin-bottom: 6px; }
+.sub { font-size: 13px; color: var(--text-dim); margin-bottom: 18px; line-height: 1.6; }
+.q { margin-bottom: 20px; }
+.q:last-child { margin-bottom: 8px; }
+.q-t { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.q-d { font-size: 12.5px; color: var(--text-dim); margin-bottom: 8px; line-height: 1.5; }
+.q-n { font-size: 12px; color: var(--text-dim); margin-bottom: 8px; }
+textarea {
+width: 100%; min-height: 96px; resize: vertical;
+background: rgba(0,0,0,0.22); border: 1px solid var(--glass-border);
+border-radius: 14px; padding: 12px 14px;
+color: var(--text); font-size: 15px; font-family: inherit; line-height: 1.6;
+}
+textarea:focus { outline: none; border-color: var(--accent); }
+.count { text-align: right; font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.count.over { color: #f87171; }
+.xbtn {
+display: block; width: 100%; padding: 13px; border: 0; border-radius: 14px;
+background: var(--accent); color: #06210f; font-size: 15px; font-weight: 600;
+cursor: pointer; transition: background .2s, transform .15s;
+}
+.xbtn:hover { background: var(--accent-hover); }
+.xbtn:active { transform: scale(.99); }
+.xbtn:disabled { opacity: .6; cursor: default; }
+.xbtn.is-busy { position: relative; color: transparent !important; pointer-events: none; }
+.xbtn.is-busy::after {
+content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px;
+margin: -8px 0 0 -8px; border: 2px solid rgba(0,0,0,.25); border-top-color: #06210f;
+border-radius: 50%; animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.msg { margin-top: 12px; font-size: 13.5px; text-align: center; min-height: 20px; }
+.msg.ok { color: var(--accent); }
+.msg.err { color: #f87171; }
+.lock { text-align: center; padding: 40px 16px; font-size: 15px; color: var(--text-dim); line-height: 1.7; }
+.lock a { color: var(--accent); }
+@media (max-width: 560px) {
+  body { padding: 20px 12px 48px; }
+  .card { padding: 18px 16px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back-btn" href="index.html">← 返回首页</a>
+
+  <div class="card" id="formCard">
+    <h1>小帆的服务器 · 问卷调查</h1>
+    <div class="sub">你的真实想法对我们很重要，全部为文字作答，提交后可在后台查看。<br>每题只能提交一次，请认真填写。</div>
+
+    <div class="q">
+      <div class="q-t">1. 你是因为服务器的什么而留下来的？</div>
+      <div class="q-d">可以是服务器玩法、环境等……</div>
+      <div class="q-n">最多 200 字</div>
+      <textarea id="q1" maxlength="200" placeholder="请填写你的想法…"></textarea>
+      <div class="count" id="c1">0 / 200</div>
+    </div>
+
+    <div class="q">
+      <div class="q-t">2. 你觉得服务器哪里做得不好？</div>
+      <div class="q-d">可以按照你的真实想法填写。</div>
+      <div class="q-n">最多 200 字</div>
+      <textarea id="q2" maxlength="200" placeholder="请填写你的想法…"></textarea>
+      <div class="count" id="c2">0 / 200</div>
+    </div>
+
+    <div class="q">
+      <div class="q-t">3. 你觉得服务器通过哪些途径能有效的招揽新玩家？</div>
+      <div class="q-d">不知道即填不知道。</div>
+      <div class="q-n">最多 100 字</div>
+      <textarea id="q3" maxlength="100" placeholder="请填写你的想法…"></textarea>
+      <div class="count" id="c3">0 / 100</div>
+    </div>
+
+    <button class="xbtn" id="submit">提交问卷</button>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="card" id="doneCard" style="display:none">
+    <h1>提交成功 🎉</h1>
+    <div class="sub">感谢你的反馈！你的答案已记录，首页的问卷提示不会再出现。</div>
+    <a class="back-btn" href="index.html">← 返回首页</a>
+  </div>
+
+  <div class="card" id="lockCard" style="display:none">
+    <div class="lock" id="lockMsg">请先登录后再填写问卷。<br><a href="index.html">返回首页登录 →</a></div>
+  </div>
+</div>
+
+<script>
+ 
+var API_LIST = [
+  'https://xfan-api.ffurry.cc.cd/',               
+  'https://ffurry.hyperphp.com/php/api.php',      
+  'https://xiaof.hyperphp.com/php/api.php'        
+];
+var API_BASE = API_LIST[0];
+var API_TIMEOUT = 9000;
+var TOKEN_KEY = 'xfan_token';
+var Q_LIMIT = [200, 200, 100];
+
+function $(id) { return document.getElementById(id); }
+function qsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+function qsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+ 
+var jsonpSeq = 0, iframeSeq = 0;
+function toQuery(data) {
+  var qs = [];
+  for (var k in data) { if (!Object.prototype.hasOwnProperty.call(data, k)) continue;
+    qs.push(encodeURIComponent(k) + '=' + encodeURIComponent(data[k])); }
+  return qs.join('&');
+}
+function parseOrNull(t) { try { var j = JSON.parse(t); return (j && typeof j === 'object') ? j : null; } catch (e) { return null; } }
+ 
+function FAIL(msg) { return { ok: false, __fail: true, message: msg }; }
+
+function chPost(base, data, cb) {
+  var done = false;
+  var ac = (typeof AbortController === 'function') ? new AbortController() : null;
+  function fin(j) { if (done) return; done = true; if (ac) { try { ac.abort(); } catch (e) {} } cb(j); }
+  var timer = setTimeout(function () { if (done) return; if (ac) { try { ac.abort(); } catch (e) {} } fin(null); }, API_TIMEOUT);
+  try {
+    var opt = { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: toQuery(data) };
+    if (ac) opt.signal = ac.signal;
+    fetch(base, opt).then(function (r) { return r.text(); })
+      .then(function (t) { clearTimeout(timer); fin(parseOrNull(t)); })
+      ['catch'](function () { clearTimeout(timer); fin(null); });
+  } catch (e) { clearTimeout(timer); fin(null); }
+}
+function chGet(base, data, cb) {
+  var done = false;
+  function fin(j) { if (done) return; done = true; cb(j); }
+  var timer = setTimeout(function () { if (!done) fin(null); }, API_TIMEOUT);
+  try {
+    var x = new XMLHttpRequest();
+    x.open('GET', base + (base.indexOf('?') > -1 ? '&' : '?') + toQuery(data), true);
+    x.onreadystatechange = function () { if (x.readyState !== 4) return; clearTimeout(timer); fin(parseOrNull(x.responseText)); };
+    x.onerror = function () { clearTimeout(timer); fin(null); };
+    x.send();
+  } catch (e) { clearTimeout(timer); fin(null); }
+}
+function chJsonp(base, data, cb) {
+  var name = 'xfan_cb_' + (++jsonpSeq);
+  var sc = document.createElement('script');
+  var timer = setTimeout(function () { cleanup(); cb(FAIL('JSONP 超时')); }, API_TIMEOUT);
+  function cleanup() {
+    clearTimeout(timer);
+    try { delete window[name]; } catch (e) { window[name] = undefined; }
+    if (sc.parentNode) sc.parentNode.removeChild(sc);
+  }
+  window[name] = function (j) { cleanup(); cb(j || FAIL('JSONP 返回为空')); };
+  var d = {}; for (var k in data) if (Object.prototype.hasOwnProperty.call(data, k)) d[k] = data[k];
+  d.callback = name; d._ = Date.now();
+  sc.src = base + (base.indexOf('?') > -1 ? '&' : '?') + toQuery(d);
+  sc.onerror = function () { cleanup(); cb(FAIL('JSONP 加载被阻止')); };
+  document.body.appendChild(sc);
+}
+ 
+function chIframe(base, data, cb) {
+  var done = false;
+  var name = 'xfan_iframe_' + (++iframeSeq);
+  var frame = null, timer = null;
+  function cleanup() {
+    clearTimeout(timer);
+    window.removeEventListener('message', onMsg);
+    try { if (frame && frame.parentNode) frame.parentNode.removeChild(frame); } catch (e) {}
+  }
+  function fin(j) { if (done) return; done = true; cleanup(); cb(j); }
+  function onMsg(e) {
+    if (!frame || e.source !== frame.contentWindow) return;
+    fin(e.data && typeof e.data === 'object' ? e.data : null);
+  }
+  try {
+    frame = document.createElement('iframe');
+    frame.name = name;
+    frame.style.cssText = 'position:absolute;width:0;height:0;border:0;left:-9999px;top:-9999px;';
+    document.body.appendChild(frame);
+    window.addEventListener('message', onMsg);
+    timer = setTimeout(function () { fin(null); }, API_TIMEOUT);
+    var form = document.createElement('form');
+    form.method = 'POST'; form.action = base; form.target = name; form.style.display = 'none';
+    var d = {}; for (var k in data) if (Object.prototype.hasOwnProperty.call(data, k)) d[k] = data[k];
+    d.transport = 'iframe'; d._ = Date.now();
+    for (var key in d) {
+      if (!Object.prototype.hasOwnProperty.call(d, key)) continue;
+      var inp = document.createElement('input');
+      inp.type = 'hidden'; inp.name = key; inp.value = d[key];
+      form.appendChild(inp);
+    }
+    document.body.appendChild(form);
+    form.submit();
+    setTimeout(function () { try { if (form.parentNode) form.parentNode.removeChild(form); } catch (e) {} }, 0);
+  } catch (e) { fin(null); }
+}
+var CHANNELS = { post: chPost, get: chGet, jsonp: chJsonp, iframe: chIframe };
+var ORDER = ['post', 'get', 'jsonp', 'iframe'];
+
+function callBase(base, data, cb) {
+  var i = 0, lastFail = null;
+  (function next() {
+    if (i >= ORDER.length) { cb(lastFail); return; }
+    CHANNELS[ORDER[i++]](base, data, function (j) {
+      if (j && !j.__fail) { cb(j); return; }
+      if (j && j.__fail) lastFail = j;
+      next();
+    });
+  })();
+}
+ 
+function callApi(data, cb) {
+  var i = 0;
+  (function next() {
+    if (i >= API_LIST.length) { cb(null); return; }
+    var base = API_LIST[i++];
+    console.log('[接口] 尝试：' + base);
+    callBase(base, data, function (j) {
+      if (j && j.ok !== undefined) cb(j);
+      else next();
+    });
+  })();
+}
+ 
+[['q1', 'c1', 0], ['q2', 'c2', 1], ['q3', 'c3', 2]].forEach(function (p) {
+  var ta = $(p[0]), c = $(p[1]), lim = Q_LIMIT[p[2]];
+  function upd() {
+    var n = ta.value.length;
+    c.textContent = n + ' / ' + lim;
+    c.className = 'count' + (n > lim ? ' over' : '');
+  }
+  ta.addEventListener('input', upd);
+  upd();
+});
+
+ 
+$('submit').onclick = function () {
+  var btn = this;
+  if (btn.classList.contains('is-busy')) return;
+  var q1 = $('q1').value.trim(), q2 = $('q2').value.trim(), q3 = $('q3').value.trim();
+  if (q1.length > Q_LIMIT[0]) return msg('第 1 题超过 ' + Q_LIMIT[0] + ' 字', false);
+  if (q2.length > Q_LIMIT[1]) return msg('第 2 题超过 ' + Q_LIMIT[1] + ' 字', false);
+  if (q3.length > Q_LIMIT[2]) return msg('第 3 题超过 ' + Q_LIMIT[2] + ' 字', false);
+  if (!q1 && !q2 && !q3) return msg('至少回答一道题再提交', false);
+
+  btn.classList.add('is-busy');
+  msg('正在提交…', true);
+  api('survey_submit', { q1: q1, q2: q2, q3: q3 }, function (j) {
+    btn.classList.remove('is-busy');
+    if (!j) return msg('提交失败：服务器没有响应，请稍后再试', false);
+    if (!j.ok) return msg(j.message || '提交失败', false);
+    $('formCard').style.display = 'none';
+    $('doneCard').style.display = '';
+  });
+};
+
+ 
+(function () {
+  var t = qsGet(TOKEN_KEY, '');
+  if (!t) {
+    $('formCard').style.display = 'none';
+    $('lockCard').style.display = '';
+    return;
+  }
+  api('survey_status', {}, function (j) {
+     
+    if (!j) {
+      $('formCard').style.display = 'none';
+      $('lockCard').style.display = '';
+      $('lockMsg').innerHTML = '接口连接失败，请检查网络后重试。<br><a href="index.html">返回首页 →</a>';
+      return;
+    }
+    if (!j.ok) {
+      $('formCard').style.display = 'none';
+      $('lockCard').style.display = '';
+      $('lockMsg').innerHTML = '登录状态已失效，请重新登录。<br><a href="index.html">返回首页 →</a>';
+      return;
+    }
+    if (!j.open) {
+      $('formCard').style.display = 'none';
+      $('lockCard').style.display = '';
+      $('lockMsg').innerHTML = '问卷当前已关闭，感谢你的关注。<br><a href="index.html">返回首页 →</a>';
+      return;
+    }
+    if (j.answered) {
+      $('formCard').style.display = 'none';
+      $('lockCard').style.display = '';
+      $('lockMsg').innerHTML = '你已经提交过本期问卷了，感谢你的反馈！<br><a href="index.html">返回首页 →</a>';
+    }
+  });
+})();
+</script>
+</body>
+</html>

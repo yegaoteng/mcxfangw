@@ -1,0 +1,2148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小帆的服务器</title>
+ 
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+ 
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="light">
+
+ 
+<div id="bg-loader">
+  <img class="loader-logo" id="loaderLogo" alt="" src="https://v6.gh-proxy.org/https://github.com/yegaoteng/mcserver/releases/download/jpg/xfan11.png" onerror="this.style.visibility='hidden'">
+   
+  <div class="loader-steps" id="loaderSteps">
+    <div class="ls-item" data-step="bg"><i></i><span>加载背景中</span></div>
+    <div class="ls-item" data-step="user"><i></i><span>加载用户数据中</span></div>
+    <div class="ls-item" data-step="pref"><i></i><span>加载个性化设置中</span></div>
+    <div class="ls-item" data-step="notice"><i></i><span>加载公告</span></div>
+     
+    <div class="ls-item" data-step="finishing"><i></i><span>即将完成</span></div>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="bgProgressFill"></div>
+  </div>
+</div>
+
+ 
+<div id="intro-splash">
+  <canvas id="intro-particles"></canvas>
+  <img id="introPoster" alt="">
+</div>
+
+ 
+ 
+<div id="themeWipe" aria-hidden="true"></div>
+
+<div id="topBlur" aria-hidden="true"></div>
+
+<div id="decoLayer" aria-hidden="true">
+  <div id="decoBlur"></div>
+  <canvas id="cursorDeco"></canvas>
+  <div id="decoNoise"></div>
+</div>
+
+ 
+<canvas id="float-layer" aria-hidden="true"></canvas>
+
+<div class="topbar wrap">
+  <div class="nav-scroll" id="navScroll">
+    <div class="nav-tab active" data-page="home">首页</div>
+    <div class="nav-tab" data-page="monitor">监控</div>
+    <div class="nav-tab" data-page="feedback">反馈</div>
+    <div class="nav-tab" data-page="more">更多</div>
+     
+    <div class="nav-tab nav-user" id="navUser" data-page="me" title="登录 / 我的">登录 / 注册</div>
+  </div>
+   
+  <div class="theme-switch theme-switch-icon" id="themeSwitch" title="设置" aria-label="设置">
+    <svg viewBox="0 0 20 14" width="20" height="14" aria-hidden="true">
+      <g fill="currentColor">
+        <rect x="0"  y="0"  width="20" height="2" rx="1"/>
+        <rect x="0"  y="4"  width="20" height="2" rx="1"/>
+        <rect x="0"  y="8"  width="20" height="2" rx="1"/>
+        <rect x="0"  y="12" width="20" height="2" rx="1"/>
+      </g>
+    </svg>
+  </div>
+</div>
+
+ 
+<div id="surveyBanner" class="survey-banner" hidden>
+  <a class="survey-link" id="surveyLink" href="survey.html" target="_blank" rel="noopener">
+    <b>新问卷调查上线</b>，点击前往填写
+  </a>
+  <button type="button" class="survey-close" id="surveyClose" title="暂时隐藏">×</button>
+</div>
+
+ 
+<div class="side-mask" id="sideMask"></div>
+ 
+<aside class="sidebar" id="sidebar">
+  <div class="side-head">
+    <span>外观设置</span>
+    <span class="side-close" id="sideClose">✕</span>
+  </div>
+
+  <div class="side-sec">
+    <div class="side-sec-t">显示模式</div>
+    <div class="mode-row" id="modeRow">
+      <div class="mode-opt" data-mode="light">☀️ 亮色</div>
+      <div class="mode-opt" data-mode="dark">🌙 暗色</div>
+    </div>
+  </div>
+
+  <div class="side-sec">
+    <div class="side-sec-t">主题</div>
+    <div class="theme-list" id="themeList"> </div>
+  </div>
+
+  <div class="side-sec">
+    <div class="side-sec-t">主题色</div>
+    <div class="color-list" id="colorList"> </div>
+  </div>
+
+  <div class="side-foot" id="sideFoot">未登录时外观保存在本机；登录后主题同步到账号</div>
+</aside>
+
+<div class="wrap">
+   
+  <div class="page active" id="page-home">
+    <header class="hero liquid-glass">
+      <div class="icon">
+        <img id="heroIcon" src="https://v6.gh-proxy.org/https://github.com/yegaoteng/mcserver/releases/download/jpg/xfan11.png" alt="⛵" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'⛵'}))">
+      </div>
+      <p class="sub">8月9日开服，欢迎加入!</p>
+      <div class="addr-tag" id="addrTag">xfan.l.cd</div>
+    </header>
+
+     
+    <section>
+      <div class="sec-title">时</div>
+      <div class="card liquid-glass visitor-card">
+        <div class="eclock">
+          <div class="eclock-main">
+            <div class="eclock-date"><span id="vDate">--</span></div>
+            <div class="eclock-time"><span id="vTime" class="flip-clock">--</span></div>
+          </div>
+        </div>
+        <div class="eclock eclock-ny">
+          <div class="eclock-main">
+            <div class="eclock-date">距跨年夜<br><span class="ny-target">2027.1.1</span></div>
+            <div class="eve-stack">
+              <div class="eve-days"><span id="vNyDays" class="flip-clock">--</span></div>
+              <div class="eclock-time eclock-ny-time"><span id="vNyHms" class="flip-clock">--</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="eclock eclock-eve">
+          <div class="eclock-main">
+            <div class="eclock-date">距除夕夜</div>
+            <div class="eve-stack">
+              <div class="eve-days"><span id="vEveDays" class="flip-clock">--</span></div>
+              <div class="eclock-time eclock-eve-time"><span id="vCountdown" class="flip-clock">--</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-title">
+        <span>服务器介绍</span>
+      </div>
+      <div class="intro liquid-glass">
+         
+        <span class="intro-text">欢迎来到「小帆的服务器」！这里是一个运行稳定的 Minecraft 生存服，主打轻松自由的建造与探险体验，我们允许使用矿透，但是不允许使用外挂，祝您游玩愉快!版本:1.21.11,服务器现状↓</span>
+         
+        <img class="intro-img" id="introImg" alt="服务器实拍" loading="lazy">
+      </div>
+       
+      <div id="showcase" class="showcase is-hidden">
+        <div class="marquee marquee-right"><div class="marquee-track" id="trackTop"></div></div>
+        <div class="marquee marquee-left"><div class="marquee-track" id="trackBottom"></div></div>
+      </div>
+    </section>
+
+     
+    <section id="themeBannerSec" class="is-hidden">
+      <img class="theme-banner" id="themeBannerImg" alt="限定主题横幅">
+    </section>
+
+     
+    <section>
+      <div class="sec-title">服务器规则</div>
+      <div class="card liquid-glass">
+        <ul class="rules-list">
+          <li>禁止使用作弊客户端、外挂、等不公平手段</li>
+          <li>尊重其他玩家，禁止恶意破坏、偷窃、辱骂、刷屏</li>
+          <li>基地建造请远离出生点 200 格以上，避免冲突</li>
+          <li>禁止建造大型红石机器导致服务器卡顿（如高频红石、大量实体</li>
+          <li>允许使用矿透，但禁止利用漏洞刷物品、刷经验。</li>
+          <li>遇到问题请联系管理员 ppksp，viperx404 或 QQ 群 1021430831</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-title">服务器状态</div>
+      <div class="card liquid-glass">
+        <div class="stat-grid" id="statsGrid"></div>
+        <div class="motd liquid-glass" id="motdDisplay"></div>
+        <div class="players-list liquid-glass" id="playersList"></div>
+      </div>
+    </section>
+
+    <footer class="liquid-glass">
+      <div class="footer-grid">
+        <div class="footer-item liquid-glass"><h4>服主</h4><p>ppksp</p></div>
+        <div class="footer-item liquid-glass"><h4>管理员</h4><p>viperx404,sadcby,HHHNH</p></div>
+        <div class="footer-item liquid-glass"><h4>QQ 群</h4><p><a href="https://qm.qq.com/" target="_blank" rel="noopener">1021430831</a></p></div>
+        <div class="footer-item liquid-glass"><h4>服务器地址</h4><p>xfan.l.cd</p></div>
+      </div>
+      <div class="copy">⛵ 小帆的服务器 · 期待你的加入</div>
+    </footer>
+  </div>
+
+   
+  <div class="page" id="page-monitor">
+    <section style="padding-top:20px;">
+      <div class="sec-title">服务器监控</div>
+      <div class="rt-card liquid-glass" id="rtCard">
+        <div class="rt-head">
+          <span class="rt-title" id="rtTitle">服务器性能 · 实时</span>
+          <div class="rt-range" id="rtRange">
+            <button type="button" data-r="live" class="active">实时</button>
+            <button type="button" data-r="24h">近24小时</button>
+            <button type="button" data-r="7d">近7天</button>
+            <button type="button" data-r="30d">近30天</button>
+          </div>
+          <span class="rt-state" id="rtState">连接中…</span>
+        </div>
+        <div class="rt-grid" id="rtGrid"></div>
+        <div class="rt-beat" id="rtBeat"></div>
+        <div class="rt-detail" id="rtDetail" hidden></div>
+        <div class="rt-err" id="rtErr" hidden></div>
+      </div>
+      <div class="time-tabs">
+        <div class="time-tab active" data-range="10m">近10分钟</div>
+        <div class="time-tab" data-range="1h">近1小时</div>
+        <div class="time-tab" data-range="24h">近24小时</div>
+        <div class="time-tab" data-range="7d">近7天</div>
+        <div class="time-tab" data-range="30d">近30天</div>
+      </div>
+      <div class="chart-card liquid-glass">
+        <div class="chart-title"><span>存活状态</span><span id="onlineStat">--</span></div>
+        <div class="chart-wrapper"><canvas id="onlineChart"></canvas></div>
+      </div>
+      <div class="chart-card liquid-glass">
+        <div class="chart-title"><span>Ping 延迟 (ms) 仅供参考,实际游玩小于该值!</span><span id="pingStat">--</span></div>
+        <div class="chart-wrapper"><canvas id="pingChart"></canvas></div>
+      </div>
+      <div class="chart-card liquid-glass">
+        <div class="chart-title"><span>游玩人数</span><span id="playersStat">--</span></div>
+        <div class="chart-wrapper"><canvas id="playersChart"></canvas></div>
+      </div>
+    </section>
+  </div>
+
+   
+  <div class="page" id="page-more">
+    <section style="padding-top:20px;">
+      <div class="sec-title">更多</div>
+      <div class="card liquid-glass">
+        <div class="link-grid" id="linkGrid"></div>
+      </div>
+
+       
+      <div class="sec-title" style="margin-top:28px">疑问 / 说明</div>
+      <div class="card liquid-glass">
+        <div class="faq-list" id="faqList"><div class="faq-empty">说明加载中…</div></div>
+      </div>
+    </section>
+  </div>
+
+   
+  <div class="page" id="page-feedback">
+    <section style="padding-top:20px;">
+      <div class="sec-title">反馈 / 申诉</div>
+      <div class="card liquid-glass" id="fbCard">
+        <div id="fbLockTip" class="lock-tip" style="display:none">
+          🔒 当前为<strong>游客模式</strong>，只能浏览首页 / 监控 / 更多。<br>登录后才能提交反馈与申诉。
+          <div style="margin-top:12px"><button class="xbtn" id="fbLockLogin">立即登录</button></div>
+        </div>
+        <div id="fbBody">
+          <label class="xlabel">类型</label>
+          <select id="fbType" class="xinput">
+            <option value="其他">其他</option>
+            <option value="BUG">BUG</option>
+            <option value="建议">建议</option>
+          </select>
+          <label class="xlabel">事件发生日期</label>
+          <input type="date" id="fbDate" class="xinput">
+          <label class="xlabel">正文 <span class="required">*</span></label>
+          <textarea id="fbContent" class="xinput" rows="7" maxlength="5000" placeholder="请详细描述你遇到的问题、建议或申诉内容…（申诉请带上游戏 ID、时间、坐标）"></textarea>
+          <div class="hint" id="fbCount">0 / 5000</div>
+          <button class="xbtn" id="fbSubmit">提交反馈</button>
+          <div class="xmsg" id="fbMsg"></div>
+          <div class="fb-mine">
+            <div class="fb-mine-title">我的反馈</div>
+            <div id="fbMineList" class="fb-mine-list"><div class="hint">登录后即可查看管理员是否已读 / 回复</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+   
+  <div class="page" id="page-me">
+    <section style="padding-top:20px;">
+      <div class="sec-title">我的</div>
+      <div class="card liquid-glass">
+        <div class="me-head">
+          <div class="me-avatar" id="meAvatar">⛵</div>
+          <div class="me-basic">
+            <div class="v-line"><span class="v-label">用户名：</span><span id="meName">--</span></div>
+            <div class="v-line"><span class="v-label">注册邮箱：</span><span id="meEmail">--</span></div>
+            <div class="v-line"><span class="v-label">登录方式：</span><span id="meAuthFrom">--</span></div>
+          </div>
+          <div class="hint" id="meAuthTip" style="display:none">显示名可在本站修改，不会影响 Auth Login 账号</div>
+        </div>
+
+        <div class="me-block">
+          <div class="me-block-title me-fold-title" id="meProfileFold">
+            修改个人资料<span class="me-fold-arrow">▾</span>
+          </div>
+          <div class="me-fold-body" id="meProfileBody">
+           <div class="me-fold-inner">
+          <div class="me-row">
+            <input class="xinput" id="meNewName" placeholder="新的用户名（3~20 字符）">
+            <button class="xbtn xbtn-sm" id="meRename">改用户名</button>
+          </div>
+          <div class="hint" id="meRenameHint">用户名每 7 天只能修改一次</div>
+          <div class="me-row">
+            <input class="xinput" id="meOldPwd" type="password" placeholder="当前密码">
+            <button class="xbtn xbtn-sm" id="meChPwd">改密码</button>
+          </div>
+          <div class="me-row">
+            <input class="xinput" id="meNewPwd" type="password" placeholder="新密码（≥6 位）">
+          </div>
+          <div class="hint" id="mePwdHint">密码每 30 天只能修改一次</div>
+           
+          <div id="meMailBlock">
+            <div class="me-row">
+              <input class="xinput" id="meMailInput" placeholder="邮箱，如 example@qq.com">
+              <button class="xbtn xbtn-sm" id="meSendCode">获取验证码</button>
+            </div>
+            <div class="me-row">
+              <input class="xinput" id="meCodeInput" placeholder="6 位验证码">
+              <button class="xbtn xbtn-sm" id="meBindMail">绑定邮箱</button>
+            </div>
+          </div>
+          <div class="hint" id="meMailLocked" style="display:none">🔒 邮箱已绑定，不支持自行修改；如需更换请联系管理员修改数据文件。</div>
+          <div class="xmsg" id="meMsg"></div>
+           </div>
+          </div>
+        </div>
+
+        <div class="me-block">
+          <div class="me-block-title">积分 & 签到</div>
+          <div class="me-points-row">
+            <div class="me-points-col">
+              <div class="me-points-num" id="mePoints">0</div>
+              <div class="me-points-label">当前积分</div>
+              <button class="xbtn" id="meSign">每日签到（+10~100）</button>
+              <div class="hint" id="meSignHint">每天可签到一次，积分可用于后续开放的功能</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="me-block">
+          <div class="me-block-title">我的反馈</div>
+          <div id="meFbList" class="fb-mine-list"><div class="hint">暂无记录</div></div>
+        </div>
+
+        <button class="xbtn xbtn-gray" id="meLogout">退出登录</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="scrollRing" class="scroll-ring" role="button" tabindex="-1" title="点击回到顶部" aria-label="浏览进度，点击回到顶部">
+  <svg viewBox="0 0 44 44" aria-hidden="true">
+    <circle class="sr-bg" cx="22" cy="22" r="19"></circle>
+    <circle class="sr-bar" id="srBar" cx="22" cy="22" r="19"></circle>
+  </svg>
+  <span class="sr-pct" id="srPct">0%</span>
+</div>
+ 
+<div id="imgPreview" class="img-preview" hidden>
+<button type="button" class="ip-close" id="ipClose" aria-label="关闭">×</button>
+<button type="button" class="ip-nav ip-prev" id="ipPrev" aria-label="上一张">‹</button>
+<img id="ipImg" alt="图片预览" draggable="false">
+<button type="button" class="ip-nav ip-next" id="ipNext" aria-label="下一张">›</button>
+<div class="ip-count" id="ipCount">1 / 1</div>
+<div class="ip-tip" id="ipTip"></div>
+</div>
+ 
+<div id="confirmModal" class="xmodal">
+  <div class="xmodal-box">
+    <div class="xmodal-title" id="cfTitle">确认</div>
+    <div class="xmodal-body" id="cfText"></div>
+    <div class="xmodal-actions">
+      <button class="xbtn" id="cfNo">取消</button>
+      <button class="xbtn" id="cfYes">确定</button>
+    </div>
+  </div>
+</div>
+
+ 
+<div id="noticeModal" class="xmodal">
+  <div class="xmodal-box">
+    <div class="xmodal-title">📢 公告</div>
+    <div class="xmodal-body" id="noticeText">加载中…</div>
+    <button class="xbtn" id="noticeClose">我知道了</button>
+  </div>
+</div>
+
+ 
+<div id="loginModal" class="xmodal">
+  <div class="xmodal-box">
+    <div class="xmodal-tabs">
+      <span class="xmtab active" data-tab="login">登录</span>
+      <span class="xmtab" data-tab="reg">注册</span>
+      <span class="xmtab" data-tab="find">找回</span>
+    </div>
+    <div id="paneLogin">
+      <input class="xinput" id="lgUser" placeholder="用户名">
+      <input class="xinput" id="lgPass" type="password" placeholder="密码">
+      <button class="xbtn" id="lgBtn">登录</button>
+      <div class="auth-sep"><span>或使用第三方账号</span></div>
+      <button class="xbtn xbtn-oauth" id="lgAuthBtn">使用 Auth Login 授权登录</button>
+    </div>
+    <div id="paneReg" style="display:none">
+      <input class="xinput" id="rgUser" placeholder="用户名（3~20 字符）">
+      <input class="xinput" id="rgPass" type="password" placeholder="密码（至少 6 位）">
+      <input class="xinput" id="rgEmail" placeholder="邮箱（可选，之后也能绑定）">
+      <button class="xbtn" id="rgBtn">注册并登录</button>
+    </div>
+    <div id="paneFind" style="display:none">
+       
+      <div id="findChoose">
+        <button class="find-opt" id="optByUser">
+          <span class="fo-t">通过用户名找回</span>
+          <span class="fo-d">记得用户名，只是密码忘了</span>
+        </button>
+        <button class="find-opt" id="optByEmail">
+          <span class="fo-t">通过邮箱找回</span>
+          <span class="fo-d">用户名也忘了，用绑定邮箱查</span>
+        </button>
+      </div>
+       
+      <div id="findByUser" style="display:none">
+        <div class="find-back" id="backFromUser">← 返回</div>
+        <div class="find-admin">
+          <div class="fa-t">需要管理员协助</div>
+          <div class="fa-d">
+            通过用户名找回密码需要由管理员手动重置，请通过下方任一方式联系管理员，
+            并提供你的用户名：
+          </div>
+          <div class="fa-ways" id="faWays">
+             
+          </div>
+        </div>
+      </div>
+       
+      <div id="findByEmail" style="display:none">
+        <div class="find-back" id="backFromEmail">← 返回</div>
+        <input class="xinput" id="fdEmail" placeholder="注册时绑定的邮箱">
+        <button class="xbtn xbtn-sm" id="fdFindUser">用邮箱查用户名</button>
+        <div class="hint" id="fdUserHint"></div>
+      </div>
+      <div class="xmsg" id="fdMsg"></div>
+    </div>
+    <div class="xmsg" id="lgMsg"></div>
+    <button class="xbtn xbtn-gray" id="lgGuest">以游客模式浏览</button>
+     
+    <div class="api-status" id="apiStatus">
+      <div class="api-status-head">
+        <span>接口状态</span>
+        <span class="api-status-btn" id="apiRetest" title="重新测试">重新测试</span>
+      </div>
+      <ul class="api-status-list" id="apiStatusList">
+        <li class="api-loading">正在测试…</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+ 
+<script src="app.js"></script>
+<script>
+ 
+const LOGO_URL = 'https://v6.gh-proxy.org/https://github.com/yegaoteng/mcserver/releases/download/jpg/xfan11.png';  
+const INTRO_POSTER_URL = 'https://v6.gh-proxy.org/https://github.com/yegaoteng/mcserver/releases/download/jpg/2027.jpg'; 
+const LOADER_TIMEOUT = 6000;    
+const BOOT_TIMEOUT = 10000;     
+
+ 
+const SPLASH_SHOW = 1000;       
+const SPLASH_FADE = 800;        
+
+const FLOAT_ITEMS = [
+  'https://v6.gh-proxy.org/https://github.com/yegaoteng/mcserver/releases/download/jpg/xfan11.png'
+];
+const FLOAT_SIZE = 23;            
+const FLOAT_DENSITY = 0.00008;    
+const FLOAT_MIN = 8;              
+const FLOAT_MAX = 60;             
+const FLOAT_SPEED = [28, 72];     
+const FLOAT_SWAY = 28;            
+const FLOAT_ROTATE = [-38, 38];   
+
+ 
+
+ 
+const SHOWCASE_IMGS = [
+  'https://v4.gh-proxy.org/https://github.com/yegaoteng/mcserver/releases/download/png/mc0.png',
+  'https://v4.gh-proxy.org/https://github.com/yegaoteng/mcserver/releases/download/png/mc1.png',
+  'https://v4.gh-proxy.org/https://github.com/yegaoteng/mcserver/releases/download/png/mc2.png',
+  'https://v4.gh-proxy.org/https://github.com/yegaoteng/mcserver/releases/download/png/mc3.png',
+  'https://v4.gh-proxy.org/https://github.com/yegaoteng/mcserver/releases/download/png/mc4.png',
+  'https://v4.gh-proxy.org/https://github.com/yegaoteng/mcserver/releases/download/png/mc5.png',
+  'https://v4.gh-proxy.org/https://github.com/yegaoteng/mcserver/releases/download/png/mc6.png',
+  'https://v4.gh-proxy.org/https://github.com/yegaoteng/mcserver/releases/download/png/mc7.png',
+  'https://v4.gh-proxy.org/https://github.com/yegaoteng/mcserver/releases/download/png/mc8.png',
+  'https://v4.gh-proxy.org/https://github.com/yegaoteng/mcserver/releases/download/png/mc9.png'
+  ];
+const SHOWCASE_SPEED = 18;   
+
+var NEW_YEARS_EVE = {
+  2026: new Date(2026, 1, 16, 0, 0, 0),   
+  2027: new Date(2027, 1,  5, 0, 0, 0),   
+  2028: new Date(2028, 0, 25, 0, 0, 0),   
+  2029: new Date(2029, 1, 12, 0, 0, 0),   
+  2030: new Date(2030, 1,  2, 0, 0, 0)    
+};
+var CROSS_YEAR_TARGET = new Date(2027, 0, 1, 0, 0, 0);
+
+ 
+function safeGet(key, def) { try { var v = localStorage.getItem(key); return v !== null ? v : def; } catch(e) { return def; } }
+function safeSet(key, val) { try { localStorage.setItem(key, val); } catch(e) {} }
+
+ 
+var loaderEl = document.getElementById('bg-loader');
+var progressFill = document.getElementById('bgProgressFill');
+var loaderSteps = document.getElementById('loaderSteps');
+
+ 
+var Loader = (function () {
+  'use strict';
+  var target = 0, shown = 0, hidden = false, raf = null;
+  var MIN_SHOW = 600;              
+  var startAt = Date.now();
+
+  function tick() {
+    
+    shown += (target - shown) * 0.12;
+    if (target - shown < 0.5) shown = target;
+    progressFill.style.width = Math.max(0, Math.min(100, shown)).toFixed(1) + '%';
+    if (shown >= 99.5 && target >= 100) { finish(); return; }
+    raf = requestAnimationFrame(tick);
+  }
+  function setTarget(pct) {
+    target = Math.max(target, Math.min(100, pct));
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function finish() {
+    if (hidden) return;
+    var wait = Math.max(0, MIN_SHOW - (Date.now() - startAt));
+    setTimeout(hideLoader, wait);
+  }
+  return {
+    set: setTarget,
+    
+    step: function (doneCount, total) {
+      if (total > 0) setTarget(doneCount / total * 100);
+    },
+    done: function () { setTarget(100); },
+    isHidden: function () { return hidden; },
+    markHidden: function () { hidden = true; if (raf) cancelAnimationFrame(raf); }
+  };
+})();
+
+function setLoaderProgress(percent) { Loader.set(percent); }
+
+ 
+var LS_ORDER = ['bg', 'user', 'pref', 'notice', 'finishing'];
+var LS_TEXT = {
+  bg: '加载背景中…', user: '加载用户数据中…',
+  pref: '加载个性化设置中…', notice: '加载公告…',
+  finishing: '即将完成…'
+};
+ 
+var LS_WEIGHT = { bg: 55, user: 15, pref: 15, notice: 15, finishing: 0 };
+var lsCur = -1;
+
+ 
+function lsSetText(txt) {
+  var box = document.getElementById('loaderSteps');
+  if (!box || lsCur < 0 || lsCur >= LS_ORDER.length) return;
+  var el = box.querySelector('[data-step="' + LS_ORDER[lsCur] + '"] span');
+  if (el) el.textContent = txt;
+}
+function lsIndexOf(key) { return LS_ORDER.indexOf(key); }
+function lsBaseOf(key) {
+  var base = 0;
+  for (var i = 0; i < LS_ORDER.length; i++) {
+    if (LS_ORDER[i] === key) break;
+    base += (LS_WEIGHT[LS_ORDER[i]] || 0);
+  }
+  return base;
+}
+ 
+function lsRender() {
+  var box = document.getElementById('loaderSteps');
+  if (!box) return;
+  Array.prototype.forEach.call(box.children, function (el) {
+    var isCur = lsIndexOf(el.dataset.step) === lsCur;
+    el.classList.toggle('cur', isCur);
+    el.classList.toggle('active', isCur);
+  });
+}
+ 
+function lsStep(key) {
+  var i = lsIndexOf(key);
+  if (i < 0 || i <= lsCur) return;
+  lsCur = i;
+  lsRender();
+  lsSetText(LS_TEXT[key] || '加载中…');
+  Loader.set(lsBaseOf(key));   
+}
+ 
+function lsPhaseProgress(key, ratio) {
+  var r = Math.max(0, Math.min(1, ratio || 0));
+  Loader.set(Math.min(100, lsBaseOf(key) + (LS_WEIGHT[key] || 0) * r));
+}
+ 
+var lsFinished = false;
+function lsFinish() {
+  if (lsFinished) return;
+  lsFinished = true;
+   
+  lsStep('finishing');
+  Loader.done();   
+}
+ 
+window.__xfanLoadStep = lsStep;
+window.__xfanLoadFinish = lsFinish;
+window.__xfanPhaseProgress = lsPhaseProgress;
+lsStep('bg');
+
+function hideLoader() {
+  if (Loader.isHidden()) return;
+  Loader.markHidden();
+  loaderEl.classList.add('hidden');
+  setTimeout(function () { loaderEl.style.display = 'none'; }, 700);
+  
+  document.documentElement.classList.add('bg-ready');
+  document.dispatchEvent(new CustomEvent('bg:ready'));
+}
+
+ 
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+function getNextEve(now) {
+  var y = now.getFullYear();
+  for (var i = 0; i < 3; i++) {
+    var eve = NEW_YEARS_EVE[y + i];
+    if (eve && now <= eve) return eve;
+  }
+  return null;
+}
+
+function fmt(dt) {
+  return dt.getFullYear() + ' ' + pad2(dt.getMonth() + 1) + ' ' + pad2(dt.getDate()) + ' ' +
+    pad2(dt.getHours()) + ' ' + pad2(dt.getMinutes()) + ' ' + pad2(dt.getSeconds());
+}
+
+function fmtCountdown(ms, doneText) {
+  if (ms <= 0) return { days: doneText || '除夕快乐！', hm: '00:00:00' };
+  var s = Math.floor(ms / 1000);
+  var days = Math.floor(s / 86400);
+  s %= 86400;
+  var hours = Math.floor(s / 3600);
+  s %= 3600;
+  var mins = Math.floor(s / 60);
+  var secs = s % 60;
+  return {
+    days: days > 0 ? days + ' 天' : '今晚',
+    hm: pad2(hours) + ':' + pad2(mins) + ':' + pad2(secs)
+  };
+}
+
+function tickVisitorTime() {
+  var now = new Date();
+  
+  var dEl = document.getElementById('vDate');
+  var tEl = document.getElementById('vTime');
+  if (dEl) {
+    var wk = ['日', '一', '二', '三', '四', '五', '六'][now.getDay()];
+    dEl.innerHTML = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) +
+      '<br><span style="opacity:.8">星期' + wk + '</span>';
+  }
+  if (tEl) {
+    renderFlip(tEl, pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds()));
+  }
+  var ny = fmtCountdown(CROSS_YEAR_TARGET - now, '跨年快乐！');
+  renderFlip(document.getElementById('vNyDays'), ny.days);
+  renderFlip(document.getElementById('vNyHms'), ny.hm);
+  var eve = getNextEve(now);
+  var cd = eve ? fmtCountdown(eve - now) : { days: '--', hm: '--:--:--' };
+  renderFlip(document.getElementById('vEveDays'), cd.days);
+  renderFlip(document.getElementById('vCountdown'), cd.hm);
+}
+function flipEsc(c) { return c.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function renderFlip(el, str) {
+  if (!el) return;
+  var chars = String(str).split('');
+  var cells = el.children;
+  var rebuild = cells.length !== chars.length;
+  if (!rebuild) {
+    for (var k = 0; k < chars.length; k++) {
+      var isNum = /[0-9]/.test(chars[k]);
+      if (cells[k].classList.contains('flip-cell') !== isNum) { rebuild = true; break; }
+    }
+  }
+  if (rebuild) {
+    var h = '';
+    chars.forEach(function (c) {
+      if (/[0-9]/.test(c)) h += '<span class="flip-cell"><span class="flip-num">' + c + '</span></span>';
+      else h += '<span class="flip-sep">' + (c === ' ' ? '&nbsp;' : flipEsc(c)) + '</span>';
+    });
+    el.innerHTML = h;
+    return;
+  }
+  for (var i = 0; i < chars.length; i++) {
+    var cell = cells[i];
+    if (!cell.classList.contains('flip-cell')) {
+      cell.innerHTML = chars[i] === ' ' ? '&nbsp;' : flipEsc(chars[i]);
+      continue;
+    }
+    var cur = cell.lastElementChild;
+    if (!cur || cur.textContent === chars[i]) continue;
+    cur.className = 'flip-num flip-out';
+    var nn = document.createElement('span');
+    nn.className = 'flip-num flip-in';
+    nn.textContent = chars[i];
+    cell.appendChild(nn);
+    (function (o) { setTimeout(function () { if (o.parentNode) o.parentNode.removeChild(o); }, 460); }(cur));
+  }
+}
+tickVisitorTime();
+setInterval(tickVisitorTime, 1000);
+
+ 
+
+(function () {
+  var t = null, root = document.documentElement;
+  function on() {
+    if (!window.__xfanScrolling) { window.__xfanScrolling = true; root.classList.add('is-scrolling'); }
+    clearTimeout(t);
+    t = setTimeout(off, 180);
+  }
+  function off() {
+    window.__xfanScrolling = false;
+    root.classList.remove('is-scrolling');
+  }
+  window.addEventListener('scroll', on, { passive: true });
+  window.addEventListener('touchmove', on, { passive: true });
+})();
+
+(function () {
+  var tb = document.querySelector('.topbar'), bl = document.getElementById('topBlur');
+  function sync() {
+    if (!tb || !bl) return;
+    var r = tb.getBoundingClientRect();
+    bl.style.height = Math.max(0, r.bottom + 2) + 'px';
+  }
+  sync();
+  window.addEventListener('load', sync);
+  window.addEventListener('resize', sync, { passive: true });
+})();
+
+(function () {
+  var ring = document.getElementById('scrollRing');
+  var bar = document.getElementById('srBar');
+  var pct = document.getElementById('srPct');
+  if (!ring || !bar || !pct) return;
+  var C = 2 * Math.PI * 19;
+  bar.style.strokeDasharray = C.toFixed(2);
+  bar.style.strokeDashoffset = C.toFixed(2);
+  function upd() {
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    var p = h > 0 ? Math.min(1, Math.max(0, (window.scrollY || window.pageYOffset || 0) / h)) : 0;
+    bar.style.strokeDashoffset = (C * (1 - p)).toFixed(2);
+    pct.textContent = Math.round(p * 100) + '%';
+    var show = (window.scrollY || window.pageYOffset || 0) > 40;
+    ring.classList.toggle('show', show);
+    ring.tabIndex = show ? 0 : -1;
+  }
+  function toTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  ring.addEventListener('click', toTop);
+  ring.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toTop(); }
+  });
+  window.addEventListener('scroll', upd, { passive: true });
+  window.addEventListener('resize', upd, { passive: true });
+  upd();
+})();
+
+ 
+(function () {
+  'use strict';
+  var total = 2, done = 0;   
+  function step() { done++; lsPhaseProgress('bg', done / total); }
+  ['loaderLogo', 'introPoster'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el || el.complete) { step(); return; }
+    el.addEventListener('load', step, { once: true });
+    el.addEventListener('error', step, { once: true });
+  });
+  setTimeout(lsFinish, LOADER_TIMEOUT + BOOT_TIMEOUT);
+
+  var started = false;
+  function ready() {
+    if (started) return;
+    started = true;
+    lsPhaseProgress('bg', 1);
+    lsStep('user');
+    if (typeof window.__xfanBootTasks === 'function') {
+      try { window.__xfanBootTasks(lsFinish); } catch (e) { lsFinish(); }
+    } else {
+      lsFinish();
+    }
+  }
+  ready();
+})();
+
+ 
+(function () {
+  'use strict';
+  function isMobile() {
+    return /Android|iPhone|iPad|iPod|Windows Phone|Mobile|Tablet/i.test(navigator.userAgent) ||
+      (window.matchMedia && window.matchMedia('(max-width: 768px)').matches);
+  }
+  var last = isMobile();
+  window.addEventListener('resize', function () {
+    var now = isMobile();
+    if (now !== last) location.reload();
+  });
+})();
+
+ 
+(function () {
+  'use strict';
+  var splash = document.getElementById('intro-splash');
+  var poster = document.getElementById('introPoster');
+  var canvas = document.getElementById('intro-particles');
+  var ctx = canvas.getContext('2d');
+  var particles = [];
+  var rafId = null, running = false;
+
+  
+  function waitForLoader(callback) {
+    if (document.documentElement.classList.contains('bg-ready')) return callback();
+    document.addEventListener('bg:ready', callback, { once: true });
+  }
+
+  poster.src = INTRO_POSTER_URL;
+  poster.onerror = function () { poster.style.display = 'none'; };
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  
+  function spawn() {
+    var count = Math.floor((canvas.width * canvas.height) / 9000);
+    particles = [];
+    for (var i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1.6 + Math.random() * 2.4,   
+        a: 0.35 + Math.random() * 0.65,
+        s: 0.15 + Math.random() * 0.4,
+        tw: Math.random() * Math.PI * 2
+      });
+    }
+  }
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      p.tw += 0.04;
+      var alpha = p.a * (0.5 + 0.5 * Math.sin(p.tw));
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(255,255,255,' + alpha.toFixed(3) + ')';
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    rafId = requestAnimationFrame(draw);
+  }
+
+  function start() {
+    running = true;
+    splash.classList.add('visible');  
+    spawn();
+    draw();
+    
+    setTimeout(function () { splash.classList.add('fading'); }, SPLASH_SHOW);
+    setTimeout(function () {
+      splash.classList.add('gone');
+      stop();
+      
+      document.documentElement.classList.add('intro-done');
+      document.dispatchEvent(new CustomEvent('intro:done'));
+    }, SPLASH_SHOW + SPLASH_FADE);
+  }
+  function stop() {
+    if (!running) return;
+    running = false;
+    cancelAnimationFrame(rafId);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    splash.classList.remove('visible');
+    
+    splash.style.pointerEvents = 'none';
+  }
+
+  
+  waitForLoader(start);
+})();
+
+ 
+
+(function () {
+  'use strict';
+  var cv = document.getElementById('cursorDeco');
+  var blurEl = document.getElementById('decoBlur');
+  if (!cv) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var ctx = cv.getContext('2d');
+  if (!ctx) return;
+
+  var DECO = {
+    count: 280,            
+    mobileCount: 120,
+    magnetRadius: 10,      
+    ringRadius: 10,        
+    waveSpeed: 0.4,        
+    waveAmplitude: 1,      
+    particleSize: 1.8,     
+    lerpSpeed: 0.1,        
+    smooth: 0.08,          
+    particleVariance: 1,   
+    pulseSpeed: 3,         
+    fieldStrength: 10,     
+    depthFactor: 1,        
+    blurFollower: true,    
+    blurSize: 600,         
+    alpha: 0.92
+  };
+  
+  var COLORS = ['#38bdf8', '#22d3ee', '#ffffff'];
+
+  var W = 0, H = 0, dpr = 1, S = 1;
+  var lastW = 0, lastH = 0;
+  var ringPx = 0, magnetPx = 0;
+  var particles = [], count = 0;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    
+    S = H / 31.5;
+    ringPx = DECO.ringRadius * S;
+    magnetPx = DECO.magnetRadius * S;
+    
+    if (lastW && lastH && (W !== lastW || H !== lastH)) {
+      nx = nx * (W / lastW);
+      ny = ny * (H / lastH);
+    }
+    var want = (W < 768) ? DECO.mobileCount : DECO.count;
+     
+
+    var big = Math.abs(W - lastW) > 80 || Math.abs(H - lastH) > 140;
+    if (want !== count || big || !particles.length) {
+      count = want; lastW = W; lastH = H; build();
+    }
+    if (blurEl) {
+      var d = Math.min(DECO.blurSize, Math.min(W, H) * 0.9);
+      blurEl.style.width = d + 'px';
+      blurEl.style.height = d + 'px';
+      blurHalf = d / 2;
+    }
+  }
+
+  var blurHalf = 300;
+  function build() {
+    particles = [];
+    for (var i = 0; i < count; i++) {
+      particles.push({
+        t: Math.random() * 100,
+        speed: 0.01 + Math.random() / 200,
+        mx: (Math.random() - 0.5) * W,          
+        my: (Math.random() - 0.5) * H,
+        mz: (Math.random() - 0.5) * 20,         
+        cx: (Math.random() - 0.5) * W,
+        cy: (Math.random() - 0.5) * H,
+        cz: (Math.random() - 0.5) * 20,
+        offset: (Math.random() - 0.5) * 2,      
+        color: COLORS[(Math.random() * COLORS.length) | 0]
+      });
+    }
+  }
+
+   
+  var nx = 0, ny = 0;                 
+  var vx = 0, vy = 0;                 
+  var idleTimer = null;
+
+  function setPointer(cx, cy) {
+    
+    
+    nx = cx - W / 2;
+    ny = cy - H / 2;
+    showBlur(cx, cy);
+  }
+  function showBlur(cx, cy) {
+    if (!blurEl || !DECO.blurFollower) return;
+    blurEl.style.transform = 'translate3d(' + (cx - blurHalf) + 'px,' + (cy - blurHalf) + 'px,0)';
+    blurEl.classList.add('on');
+    if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
+    idleTimer = setTimeout(function () { blurEl.classList.remove('on'); idleTimer = null; }, 1600);
+  }
+
+  window.addEventListener('mousemove', function (e) { setPointer(e.clientX, e.clientY); }, { passive: true });
+  window.addEventListener('mousedown', function (e) { setPointer(e.clientX, e.clientY); }, { passive: true });
+  window.addEventListener('touchstart', function (e) {
+    var t = e.touches && e.touches[0]; if (t) setPointer(t.clientX, t.clientY);
+  }, { passive: true });
+  window.addEventListener('touchmove', function (e) {
+    var t = e.touches && e.touches[0]; if (t) setPointer(t.clientX, t.clientY);
+  }, { passive: true });
+  window.addEventListener('resize', resize, { passive: true });
+
+  var running = true;
+  document.addEventListener('visibilitychange', function () { running = !document.hidden; });
+
+  function frame() {
+    if (running) {
+      ctx.clearRect(0, 0, W, H);
+      
+      vx += (nx - vx) * DECO.smooth;
+      vy += (ny - vy) * DECO.smooth;
+
+      var halfW = W / 2, halfH = H / 2;
+      ctx.lineCap = 'round';
+
+      for (var i = 0; i < particles.length; i++) {
+        var p = particles[i];
+        p.t += p.speed / 2;
+
+        
+        var proj = 1 - p.cz / 50;
+        var tx = vx * proj, ty = vy * proj;
+
+        var dx = p.mx - tx, dy = p.my - ty;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        var gx = p.mx, gy = p.my, gz = p.mz * DECO.depthFactor;
+
+        if (dist < magnetPx) {
+          var ang = Math.atan2(dy, dx);
+          if (dist < magnetPx * 0.6) {
+            
+            var wave = Math.sin(p.t * DECO.waveSpeed + ang) * (0.5 * DECO.waveAmplitude);
+            var dev = p.offset * (5 / (DECO.fieldStrength + 0.1));
+            var r = ringPx + (wave + dev) * S;
+            gx = tx + r * Math.cos(ang);
+            gy = ty + r * Math.sin(ang);
+            gz = p.mz * DECO.depthFactor + Math.sin(p.t) * DECO.waveAmplitude * DECO.depthFactor;
+          } else {
+            
+            gz = p.mz * DECO.depthFactor + Math.sin(p.t * DECO.pulseSpeed) * (0.5 * DECO.waveAmplitude);
+          }
+        }
+
+        p.cx += (gx - p.cx) * DECO.lerpSpeed;
+        p.cy += (gy - p.cy) * DECO.lerpSpeed;
+        p.cz += (gz - p.cz) * DECO.lerpSpeed;
+
+        
+        var cd = Math.sqrt(Math.pow(p.cx - tx, 2) + Math.pow(p.cy - ty, 2));
+        var sf = 1 - Math.abs(cd - ringPx) / (10 * S);
+        sf = Math.max(0, Math.min(1, sf));
+        var pulse = 0.8 + Math.sin(p.t * DECO.pulseSpeed) * 0.2 * DECO.particleVariance;
+        var sc = sf * pulse * DECO.particleSize;
+
+        var len = 0.6 * sc * S;                 
+        var wide = Math.max(1, 0.2 * sc * S);   
+        if (len < 0.4) continue;
+
+        
+        var ax = tx - p.cx, ay = ty - p.cy;
+        var al = Math.sqrt(ax * ax + ay * ay) || 1;
+        ax /= al; ay /= al;
+
+        var x0 = halfW + p.cx - ax * len / 2;
+        var y0 = halfH + p.cy - ay * len / 2;
+        var x1 = halfW + p.cx + ax * len / 2;
+        var y1 = halfH + p.cy + ay * len / 2;
+
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.strokeStyle = p.color;
+        ctx.globalAlpha = DECO.alpha * (0.35 + 0.65 * sf);
+        ctx.lineWidth = wide;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  resize();
+  requestAnimationFrame(frame);
+})();
+
+ 
+(function () {
+  'use strict';
+  if (!FLOAT_ITEMS || !FLOAT_ITEMS.length) return;   
+
+  var layer = document.getElementById('float-layer');
+  var W = 0, H = 0, dpr = 1;
+  var items = [], rafId = null, running = false;
+
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    layer.width = W * dpr;
+    layer.height = H * dpr;
+    layer.style.width = W + 'px';
+    layer.style.height = H + 'px';
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  
+  var imgs = FLOAT_ITEMS.map(function (src) {
+    var img = new Image();
+    img.src = src;
+    return img;
+  });
+  var ready = imgs.filter(function (i) { return i.complete && i.naturalWidth > 0; });
+
+  function spawn() {
+    
+    var n = Math.round(W * H * FLOAT_DENSITY);
+    n = Math.max(FLOAT_MIN, Math.min(FLOAT_MAX, n));
+    for (var i = 0; i < n; i++) {
+      var ref = ready.length ? pick(ready) : pick(imgs);
+      var speed = FLOAT_SPEED[0] + Math.random() * (FLOAT_SPEED[1] - FLOAT_SPEED[0]);
+      items.push({
+        img: ref,
+        x: Math.random() * W,                         
+        y: -FLOAT_SIZE - Math.random() * H * 0.6,      
+        size: FLOAT_SIZE * (0.75 + Math.random() * 0.7), 
+        vy: speed,
+        sway: FLOAT_SWAY * (0.4 + Math.random() * 0.9) * (Math.random() < 0.5 ? -1 : 1),
+        phase: Math.random() * Math.PI * 2,           
+        rot: Math.random() * 360,                     
+        vrot: FLOAT_ROTATE[0] + Math.random() * (FLOAT_ROTATE[1] - FLOAT_ROTATE[0])
+      });
+    }
+  }
+
+  function step(dt) {
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      it.phase += dt * 1.2;
+      it.x += Math.sin(it.phase) * it.sway * dt;      
+      it.y += it.vy * dt;                              
+      it.rot += it.vrot * dt;
+      
+      if (it.y - it.size > H || it.x < -it.size * 2 || it.x > W + it.size * 2) {
+        it.x = Math.random() * W;
+        it.y = -it.size - Math.random() * 60;
+        it.phase = Math.random() * Math.PI * 2;
+      }
+    }
+  }
+
+  function draw() {
+    var ctx = layer.getContext('2d');
+    ctx.clearRect(0, 0, layer.width, layer.height);
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var w = it.size, h = w;
+      ctx.save();
+      ctx.translate(it.x, it.y);
+      ctx.rotate(it.rot * Math.PI / 180);
+      
+      if (it.img && it.img.complete && it.img.naturalWidth > 0) {
+        ctx.drawImage(it.img, -w / 2, -h / 2, w, h);
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  var last = 0;
+  function loop(ts) {
+    if (!running) return;
+    rafId = requestAnimationFrame(loop);   
+    if (!last) last = ts;
+    var dt = Math.min((ts - last) / 1000, 0.05); 
+    last = ts;
+    if (window.__xfanScrolling) return;    
+    step(dt);
+    draw();
+  }
+
+  function start() {
+    
+    var tryStart = function () {
+      ready = imgs.filter(function (i) { return i.complete && i.naturalWidth > 0; });
+      if (!ready.length) { setTimeout(tryStart, 200); return; }
+      spawn();
+      running = true;
+      rafId = requestAnimationFrame(loop);
+    };
+    tryStart();
+  }
+
+  function stop() {
+    if (!running) return;
+    running = false;
+    cancelAnimationFrame(rafId);
+    var c = layer.getContext('2d');
+    c.clearRect(0, 0, layer.width, layer.height);
+  }
+
+  
+  function wait() {
+    var begin = function () { setTimeout(start, SPLASH_SHOW + SPLASH_FADE + 200); };
+    if (document.documentElement.classList.contains('bg-ready')) return begin();
+    document.addEventListener('bg:ready', begin, { once: true });
+  }
+  wait();
+
+  
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      running = false;
+      cancelAnimationFrame(rafId);
+    } else if (items.length && !running) {
+      running = true;
+      last = 0;
+      rafId = requestAnimationFrame(loop);
+    }
+  });
+})();
+
+ 
+const API = 'https://fwqjk.yword.de5.net';
+const SERVER_ADDR = 'xfan.l.cd';
+
+async function apiGet(path) {
+  console.log('[请求]', API + path);
+  const res = await fetch(API + path, { headers: { 'Accept': 'application/json' } });
+  if (!res.ok) throw new Error('Worker 请求失败: ' + res.status);
+  return await res.json();
+}
+
+async function queryMcStatus() {
+  const res = await fetch('https://api.mcstatus.io/v2/status/java/' + SERVER_ADDR, {
+    headers: { 'Accept': 'application/json' }
+  });
+  if (!res.ok) throw new Error('mcstatus.io 请求失败: ' + res.status);
+  const data = await res.json();
+  const players = data.players || {};
+  const version = data.version || {};
+  const motd = data.motd || {};
+  return {
+    online: !!data.online,
+    version: {
+      name_clean: version.name_clean || version.name_raw || '未知',
+      name_raw: version.name_raw || '未知',
+      protocol: version.protocol || 0
+    },
+    players: {
+      online: players.online || 0,
+      max: players.max || 0,
+      list: Array.isArray(players.list)
+        ? players.list.map(p => ({ name_clean: p.name_clean, name_raw: p.name_raw }))
+        : []
+    },
+    motd: {
+      clean: motd.clean || (motd.raw ? [motd.raw] : ['无 MOTD']),
+      raw: motd.raw || '',
+      html: motd.html || ''
+    }
+  };
+}
+
+function isOnline(val) {
+  if (typeof val === 'boolean') return val;
+  if (typeof val === 'number') return val === 1;
+  if (typeof val === 'string') return ['true','1','online','yes'].includes(val.toLowerCase());
+  return false;
+}
+
+ 
+document.querySelectorAll('.nav-tab').forEach(function(tab) {
+  tab.onclick = function() {
+    document.querySelectorAll('.nav-tab').forEach(function(t) { t.classList.remove('active'); });
+    tab.classList.add('active');
+    document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+    document.getElementById('page-' + tab.dataset.page).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (tab.dataset.page === 'monitor') setTimeout(redrawAllCharts, 50);
+  };
+});
+
+ 
+document.getElementById('addrTag').onclick = function() {
+  var addr = SERVER_ADDR;
+  if (navigator.clipboard) navigator.clipboard.writeText(addr).then(function() { alert('已复制：' + addr); });
+  else { var ta = document.createElement('textarea'); ta.value = addr; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); alert('已复制：' + addr); }
+};
+
+ 
+function queryStatus() {
+  queryMcStatus().then(function(data) {
+    var online = data.online;
+    var players = data.players || {};
+    var version = data.version ? data.version.name_clean : '?';
+    
+    var rawList = Array.isArray(players.list) ? players.list : [];
+    var seen = {}, sample = [];
+    rawList.forEach(function (p) {
+      var n = p.name_clean || p.name_raw || '';
+      if (!n || seen[n]) return;
+      seen[n] = 1;
+      sample.push(n);
+    });
+
+     
+    var onlineCount = Math.max(Number(players.online) || 0, sample.length);
+    var maxSlots = Number(players.max) || 20;
+    if (onlineCount > maxSlots) maxSlots = onlineCount;
+
+    document.getElementById('statsGrid').innerHTML =
+      '<div class="stat-item liquid-glass"><div class="label">状态</div><div class="value ' + (online ? 'on' : 'off') + '">' + (online ? '在线' : '离线') + '</div></div>' +
+      '<div class="stat-item liquid-glass"><div class="label">地址</div><div class="value">' + SERVER_ADDR + '</div></div>' +
+      '<div class="stat-item liquid-glass"><div class="label">版本</div><div class="value">' + version + '</div></div>' +
+      '<div class="stat-item liquid-glass"><div class="label">在线人数</div><div class="value">' + (online ? (onlineCount + ' / ' + maxSlots) : '—') + '</div></div>';
+
+    
+    var motdBox = document.getElementById('motdDisplay');
+    if (motdBox) {
+      motdBox.textContent = '';
+      var motdSpan = document.createElement('span');
+      motdSpan.className = 'motd-text';
+      motdSpan.textContent = online && data.motd
+        ? (Array.isArray(data.motd.clean) ? data.motd.clean.join('\n') : (data.motd.clean || '无 MOTD'))
+        : '服务器当前离线';
+      motdBox.appendChild(motdSpan);
+    }
+
+    var plBox = document.getElementById('playersList');
+    if (!online || onlineCount === 0) {
+      plBox.innerHTML = '<span class="pl-text">当前无玩家在线</span>';
+    } else if (sample.length) {
+      
+      var tail = sample.length < onlineCount
+        ? '（名单仅显示 ' + sample.length + ' 人）' : '';
+      plBox.innerHTML = '<span class="pl-text"><b>在线玩家（' + onlineCount + '）：</b>' + tail +
+        '<br>' + sample.join('、') + '</span>';
+    } else {
+      plBox.innerHTML = '<span class="pl-text">在线玩家（' + onlineCount + '）：服务器未提供名单</span>';
+    }
+  }).catch(function(err) {
+    console.error('[首页状态] mcstatus.io 查询失败:', err);
+    document.getElementById('statsGrid').innerHTML = '<div class="stat-item liquid-glass"><div class="label">状态</div><div class="value off">查询失败</div></div>';
+    document.getElementById('playersList').innerHTML = '<span class="pl-text">状态服务暂不可用，请稍后刷新</span>';
+  });
+}
+queryStatus();
+setInterval(queryStatus, 30000);
+
+ 
+let metrics = [];
+let currentRange = '10m';
+const WINDOW_MS = { '10m': 600000, '1h': 3600000, '24h': 86400000, '7d': 604800000, '30d': 2592000000 };
+let charts = { online: null, ping: null, players: null };
+let loadFailed = false;
+
+function getRangeLabel() {
+  return { '10m':'近10分钟', '1h':'近1小时', '24h':'近24小时', '7d':'近7天', '30d':'近30天' }[currentRange];
+}
+
+function createChart(canvasId, color, yConfig) {
+  const ctx2 = document.getElementById(canvasId).getContext('2d');
+  return new Chart(ctx2, {
+    type: 'line',
+    data: { labels: [], datasets: [{
+      data: [],
+      borderColor: color,
+      backgroundColor: color + '22',
+      fill: true,
+      tension: 0.3,
+      pointRadius: 2,
+      pointHitRadius: 8,
+    }]},
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 300, easing: 'easeOutQuart' },
+      interaction: { mode: 'index', intersect: false },   
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(16,26,21,.94)',
+          titleColor: '#eaf6ef', bodyColor: '#eaf6ef',
+          borderColor: 'rgba(255,255,255,.16)', borderWidth: 1,
+          padding: 10, displayColors: false,
+          callbacks: {
+            label: function (c) {
+              var id = c.chart.canvas.id;
+              var v = c.parsed.y;
+              if (id === 'onlineChart') return '在线率 ' + v + '%';
+              if (id === 'pingChart')   return '延迟 ' + v + ' ms';
+              return '人数 ' + v + ' 人';
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#8b949e', maxTicksLimit: 8, maxRotation: 0, autoSkip: true },
+          grid: { color: 'rgba(255,255,255,0.06)' }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: { color: '#8b949e' },
+          grid: { color: 'rgba(255,255,255,0.08)' },
+          ...yConfig
+        }
+      }
+    }
+  });
+}
+
+function initCharts() {
+  charts.online = createChart('onlineChart', '#5fd68f', { min: 0, max: 100, ticks: { stepSize: 25, color: '#8b949e', callback: v => v + '%' } });
+  charts.ping = createChart('pingChart', '#54a0ff', { min: 0, ticks: { color: '#8b949e', callback: v => v + 'ms' } });
+  
+  var pMax = 20;
+  try {
+    if (typeof metrics !== 'undefined' && metrics && metrics.length) {
+      var mx = 0;
+      metrics.forEach(function (d) { if (Number(d.players) > mx) mx = Number(d.players); });
+      if (mx > pMax) pMax = Math.ceil(mx / 5) * 5;
+    }
+  } catch (e) {}
+  charts.players = createChart('playersChart', '#ff9f43', { min: 0, max: pMax, ticks: { stepSize: 2, color: '#8b949e' } });
+}
+
+function sliceByWindow(data, range) {
+  const win = WINDOW_MS[range];
+  const now = Date.now();
+  return data.filter(d => d.time >= now - win && d.time <= now);
+}
+
+ 
+const BUCKET_MS = { '10m': 0, '1h': 0, '24h': 3600000, '7d': 21600000, '30d': 86400000 };
+const NEED_DATE = { '24h': false, '7d': true, '30d': true };
+
+function fmtLabel(t, range) {
+  const d = new Date(t);
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  if (NEED_DATE[range]) return (d.getMonth() + 1) + '/' + d.getDate() + (range === '7d' ? ' ' + hh + ':00' : '');
+  return hh + ':' + mm;
+}
+
+function aggregate(data, range) {
+  const bucket = BUCKET_MS[range] || 0;
+  const out = { labels: [], online: [], ping: [], players: [] };
+  if (!data.length) return out;
+
+  if (!bucket) {   
+    data.forEach(d => {
+      out.labels.push(fmtLabel(d.time, range));
+      out.online.push(d.online === 100 ? 100 : 0);
+      out.ping.push(Number(d.ping) || 0);
+      out.players.push(Number(d.players) || 0);
+    });
+    return out;
+  }
+
+  const groups = new Map();
+  data.forEach(d => {
+    const k = Math.floor(d.time / bucket) * bucket;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(d);
+  });
+  
+  Array.from(groups.keys()).sort((a, b) => a - b).forEach(k => {
+    const g = groups.get(k);
+    let o = 0, p = 0, pl = 0;
+    g.forEach(d => { o += (d.online === 100 ? 100 : 0); p += Number(d.ping) || 0; pl += Number(d.players) || 0; });
+    out.labels.push(fmtLabel(k, range));
+    out.online.push(Math.round(o / g.length));      
+    out.ping.push(Math.round(p / g.length));
+    out.players.push(Math.round(pl / g.length));
+  });
+  return out;
+}
+
+function redrawAllCharts() {
+  const sliced = sliceByWindow(metrics, currentRange);
+
+  if (sliced.length === 0) {
+    document.querySelectorAll('.chart-wrapper').forEach(w => {
+      let p = w.querySelector('.placeholder');
+      if (!p) { p = document.createElement('div'); p.className = 'placeholder'; p.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#484f58;'; w.appendChild(p); }
+      p.textContent = loadFailed ? '数据加载失败，请检查网络后重试' : '该时段暂无数据';
+    });
+    return;
+  }
+  document.querySelectorAll('.placeholder').forEach(p => p.remove());
+
+  const agg = aggregate(sliced, currentRange);
+  const avg = (BUCKET_MS[currentRange] || 0) > 0;   
+
+  updateChart(charts.online, agg.labels, agg.online);
+  updateChart(charts.ping, agg.labels, agg.ping);
+  updateChart(charts.players, agg.labels, agg.players);
+
+  
+  const last = sliced[sliced.length - 1];
+  const avgOf = arr => arr.length ? (arr.reduce((a, b) => a + b, 0) / arr.length) : 0;
+  document.getElementById('onlineStat').textContent = avg
+    ? '均 ' + Math.round(avgOf(agg.online)) + '%'
+    : (last.online === 100 ? '在线' : '离线');
+  document.getElementById('pingStat').textContent = avg
+    ? '均 ' + Math.round(avgOf(agg.ping)) + ' ms'
+    : last.ping + ' ms';
+  document.getElementById('playersStat').textContent = avg
+    ? '均 ' + Math.round(avgOf(agg.players)) + ' 人'
+    : last.players + ' 人';
+
+}
+
+function updateChart(chart, labels, data) {
+  chart.data.labels = labels;
+  chart.data.datasets[0].data = data;
+  const id = chart.canvas.id;
+  if (id === 'pingChart') {
+    const max = Math.max.apply(null, data.concat([10]));
+    chart.options.scales.y.suggestedMax = Math.ceil(max * 1.15);
+  }
+  
+  chart.update();
+}
+
+async function loadMetricsFromServer() {
+  console.log('[监控] 开始拉取数据，当前区间:', currentRange);
+  loadFailed = false;
+  try {
+    const rangeParam = currentRange === '10m' ? '1h' : currentRange;
+    const data = await apiGet('/metrics?range=' + rangeParam);
+    console.log('[监控] 原始返回:', data);
+    if (Array.isArray(data) && data.length >= 1) {
+      metrics = data.map(d => ({
+        time: d.time,
+        online: isOnline(d.online) ? 100 : 0,
+        ping: Number(d.ping) || 0,
+        players: Number(d.players) || 0
+      }));
+      console.log('[监控] 成功加载', metrics.length, '条数据');
+      redrawAllCharts();
+    } else {
+      throw new Error('数据为空或格式错误');
+    }
+  } catch(e) {
+    console.error('[监控] 拉取失败:', e.message);
+    loadFailed = true;
+    metrics = [];
+    redrawAllCharts();
+  }
+}
+
+initCharts();
+loadMetricsFromServer();
+setInterval(loadMetricsFromServer, 60000);
+
+document.addEventListener('visibilitychange', function() {
+  if (!document.hidden && document.getElementById('page-monitor').classList.contains('active')) loadMetricsFromServer();
+});
+
+ 
+document.querySelectorAll('.time-tab').forEach(function(tab) {
+  tab.onclick = function() {
+    document.querySelectorAll('.time-tab').forEach(function(t) { t.classList.remove('active'); });
+    tab.classList.add('active');
+    currentRange = tab.dataset.range;
+    if (['10m', '1h'].includes(currentRange) && metrics.length > 0) {
+      redrawAllCharts();
+    } else {
+      loadMetricsFromServer();
+    }
+  };
+});
+
+window.addEventListener('resize', function() {
+  if (document.getElementById('page-monitor').classList.contains('active')) redrawAllCharts();
+});
+
+ 
+
+setTimeout(hideLoader, LOADER_TIMEOUT + 2000);
+
+var RT_ORIGIN_URL = 'https://mc.ffurry.cc.cd:20346/v1/performanceOverview?server=plan';
+var RT_LATEST_URL = '/api/latest';
+var RT_INGEST_URL = 'https://mc.xfan.l.cd/api/ingest';
+var RT_PROXY_URL = '';
+var RT_REFRESH_LIVE_MS = 5000;
+var RT_REFRESH_AGG_MS = 10000;
+var RT_TIMEOUT_MS = 3200;
+var RT_JSONP_TIMEOUT_MS = 1500;
+var RT_STALE_MS = 90000;
+var RT_WORKER_PATH = 'https://fwqjk.yword.de5.net/rt-monitor';
+var RT_USE_WORKER = false;
+var RT_RANGES = ['live', '24h', '7d', '30d'];
+var RT_RANGE = 'live';
+var RT_PHP_SOURCES = [
+  'https://xiaof.hyperphp.com/php/api.php',
+  'https://xfan-api.ffurry.cc.cd/',
+  'https://xfan-api.xfan.ccwu.cc/',
+  'https://ffurry.hyperphp.com/php/api.php'
+];
+var RT_PHP_DEAD = false;
+var RT_BAR_MIN_PCT = 3;
+var RT_MB = 1048576;
+
+var RT_FIELDS_LIVE = [
+  { k: 'tps',      label: 'TPS',       key: 'tps',      kind: 'num',   unit: '',  max: 20,    barHint: '满 TPS 20' },
+  { k: 'mspt',     label: 'MSPT',      key: 'mspt',     kind: 'num',   unit: ' ms', max: 50,   barHint: '参考 50 ms' },
+  { k: 'mem',      label: '内存占用',  key: 'mem',      kind: 'memMB', unit: '',  maxKey: 'memMax', barHint: '按 memory_max_mb 动态计算' },
+  { k: 'online',   label: '在线玩家',  key: 'online',   kind: 'int',   unit: '',  max: 20,    barHint: '参考 20 人' },
+  { k: 'cpu',      label: 'CPU 系统',  key: 'cpu',      kind: 'pct',   unit: '%', max: 100,   barHint: '100% 满格' },
+  { k: 'gc',       label: 'GC 压力',   key: 'gc',       kind: 'pct',   unit: '%', max: 100,   barHint: '100% 满格' },
+  { k: 'entities', label: '实体数',    key: 'entities', kind: 'int',   unit: '',  max: 500,   barHint: '参考 500（各世界求和）' },
+  { k: 'chunks',   label: '加载区块',  key: 'chunks',   kind: 'int',   unit: '',  max: 1000,  barHint: '参考 1000（各世界求和）' }
+];
+var RT_FIELDS_AGG = [
+  { k: 'tps',      label: 'TPS',       key: 'tps{r}',         kind: 'num',  unit: '',      max: 20,    barHint: '满 TPS 20' },
+  { k: 'cpu',      label: 'CPU 占用',  key: 'cpu{r}',         kind: 'str',  unit: '%',     max: 100,   barHint: '100% 满格' },
+  { k: 'ram',      label: '内存占用',  key: 'ram{r}',         kind: 'size', defUnit: 'MB', max: 8,     barHint: '参考 8 GB' },
+  { k: 'mspt',     label: 'MSPT 平均', key: 'msptAverage{r}', kind: 'num',  unit: ' ms',   max: 50,    barHint: '参考 50 ms' },
+  { k: 'players',  label: '在线玩家',  key: 'players{r}',     kind: 'int',  unit: '',      max: 20,    barHint: '参考 20 人' },
+  { k: 'entities', label: '实体数',    key: 'entities{r}',    kind: 'int',  unit: '',      max: 500,   barHint: '参考 500' },
+  { k: 'chunks',   label: '加载区块',  key: 'chunks{r}',      kind: 'int',  unit: '',      max: 1000,  barHint: '参考 1000' },
+  { k: 'disk',     label: '可用磁盘',  key: 'minDisk{r}',     kind: 'size', defUnit: 'GB', max: 2048,  barHint: '参考 2 TB' }
+];
+function rtFields() { return rtIsLive() ? RT_FIELDS_LIVE : RT_FIELDS_AGG; }
+function rtIsLive() { return RT_RANGE === 'live'; }
+function rtRefreshMs() { return rtIsLive() ? RT_REFRESH_LIVE_MS : RT_REFRESH_AGG_MS; }
+
+var rtTimer = null, rtWorking = false, rtGoodUrl = '', rtFails = 0, rtLastOk = 0, rtTickCount = 0;
+var rtCache = {}, rtPollTag = 0;
+var rtLastErr = '';
+
+function rtEsc(x) {
+  return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function rtUnwrap(data) {
+  if (!data || typeof data !== 'object') return data;
+  var d = data;
+  if (d.data && typeof d.data === 'object') d = d.data;
+  if (d.result && typeof d.result === 'object') d = d.result;
+  return d;
+}
+
+function rtNormalize(data) {
+  var d = rtUnwrap(data);
+  if (!d) return { n: null, detail: null, t: null };
+  if (rtIsLive()) {
+    if (typeof d.t !== 'number' || !d.t) return { n: null, detail: d, t: null };
+    return { n: d, detail: d, t: d.t };
+  }
+  if (d.numbers && typeof d.numbers === 'object' && !Array.isArray(d.numbers)) {
+    return { n: d.numbers, detail: d, t: d.timestamp || null };
+  }
+  return { n: null, detail: d, t: null };
+}
+
+function rtPick(data) {
+  var p = rtNormalize(data);
+  if (!p.n) return null;
+  return p;
+}
+
+function rtIsMixed(url) {
+  return location.protocol === 'https:' && /^http:\/\//i.test(String(url));
+}
+
+function rtFetch(url) {
+  return new Promise(function (resolve, reject) {
+    var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var done = false;
+    var t = setTimeout(function () {
+      if (done) return;
+      done = true;
+      if (ctl) { try { ctl.abort(); } catch (e) {} }
+      reject(new Error('超时'));
+    }, RT_TIMEOUT_MS);
+    function fin(err, data) {
+      if (done) return;
+      done = true; clearTimeout(t);
+      if (err) reject(err); else resolve(data);
+    }
+    try {
+      fetch(url, {
+        method: 'GET', cache: 'no-store',
+        headers: { 'Accept': 'application/json' },
+        signal: ctl ? ctl.signal : undefined
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      }).then(function (txt) {
+        var j;
+        try { j = JSON.parse(txt); }
+        catch (e) { throw new Error('响应不是 JSON（Pages Functions 可能没部署或返回了 HTML）'); }
+        if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('响应不是对象');
+        fin(null, j);
+      }).catch(function (e) { fin(e); });
+    } catch (e) { fin(e); }
+  });
+}
+
+function rtJsonp(url) {
+  return new Promise(function (resolve, reject) {
+    var cb = '__rtCb' + Date.now() + Math.floor(Math.random() * 10000);
+    var sc = document.createElement('script');
+    var done = false;
+    var t = setTimeout(function () { end(new Error('超时')); }, RT_JSONP_TIMEOUT_MS);
+    function end(err, data) {
+      if (done) return;
+      done = true; clearTimeout(t);
+      try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+      if (sc.parentNode) sc.parentNode.removeChild(sc);
+      if (err) reject(err); else resolve(data);
+    }
+    window[cb] = function (j) {
+      if (j && typeof j === 'object') end(null, j); else end(new Error('JSONP 无数据'));
+    };
+    sc.onerror = function () { end(new Error('被拦截')); };
+    sc.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'callback=' + cb + '&_=' + Date.now();
+    document.head.appendChild(sc);
+  });
+}
+
+function rtIsNetworkErr(e) {
+  var m = String((e && e.message) || '');
+  return /超时|abort|Failed to fetch|NetworkError|被拦截|CORS|混合内容|Load failed|TypeError|不是 JSON/i.test(m);
+}
+
+function rtPollOne(url) {
+  if (rtIsMixed(url)) return Promise.reject(new Error('混合内容被浏览器拦截'));
+  return rtFetch(url).then(function (j) {
+    if (j && j.ok === false) throw new Error(j.message || j.error || '反代未配置');
+    return j;
+  }).catch(function (e1) {
+    if (!rtIsNetworkErr(e1)) throw e1;
+    return rtJsonp(url).catch(function () { throw e1; });
+  });
+}
+
+function rtBytes(n) {
+  var a = Math.abs(n);
+  if (a >= 1024 * 1024 * 1024) return (n / 1073741824).toFixed(2) + ' GB';
+  if (a >= 1024 * 1024) return (n / 1048576).toFixed(2) + ' MB';
+  if (a >= 1024) return (n / 1024).toFixed(1) + ' KB';
+  return n.toFixed(0) + ' B';
+}
+
+function rtNum(raw) {
+  if (raw === null || raw === '' || typeof raw === 'undefined') return null;
+  if (typeof raw === 'number') return isFinite(raw) ? { n: raw, unit: '', str: String(raw) } : null;
+  var t = String(raw).trim();
+  if (!t || t === '-' || /^html\./i.test(t) || /^[^0-9+\-.]/.test(t)) return null;
+  var m = t.match(/^(-?\d+(?:\.\d+)?)\s*([A-Za-z%]*)$/);
+  if (!m) return null;
+  return { n: parseFloat(m[1]), unit: m[2], str: t };
+}
+
+function rtToGB(n, unit) {
+  var u = String(unit || '').toUpperCase();
+  if (u === 'TB') return n * 1024;
+  if (u === 'MB') return n / 1024;
+  if (u === 'KB') return n / 1048576;
+  if (u === 'B') return n / 1073741824;
+  return n;
+}
+
+function rtFmt(f, raw, row) {
+  var o = rtNum(raw);
+  if (!o) return { text: '--', pct: null };
+  var text, base, mx = f.max;
+  if (f.kind === 'memMB') {
+    var mm = rtNum(row && row.memMax);
+    text = Math.round(o.n) + ' / ' + (mm ? Math.round(mm.n) : '?') + ' MB';
+    base = o.n;
+    mx = mm && mm.n > 0 ? mm.n : f.max;
+  } else if (typeof raw === 'string' && o.unit) {
+    text = raw;
+    base = (f.kind === 'size') ? rtToGB(o.n, o.unit || f.defUnit) : o.n;
+  } else if (f.kind === 'pct') {
+    text = o.n.toFixed(1) + '%';
+    base = o.n;
+  } else if (f.kind === 'num') {
+    text = o.n.toFixed(2) + (f.unit || '');
+    base = o.n;
+  } else if (f.kind === 'int') {
+    text = Math.round(o.n) + (f.unit || '');
+    base = o.n;
+  } else {
+    text = o.str;
+    base = (f.kind === 'size') ? rtToGB(o.n, o.unit || f.defUnit) : o.n;
+  }
+  var p = mx ? base / mx * 100 : 0;
+  if (!isFinite(p) || p < 0) p = 0;
+  if (p > 100) p = 100;
+  if (p > 0 && p < RT_BAR_MIN_PCT) p = RT_BAR_MIN_PCT;
+  return { text: text, pct: p };
+}
+
+function rtRenderGrid() {
+  var box = document.getElementById('rtGrid');
+  if (!box) return;
+  var h = '';
+  rtFields().forEach(function (f) {
+    h += '<div class="rt-item" data-k="' + f.k + '">' +
+      '<div class="rt-label" title="' + rtEsc(f.barHint) + '">' + rtEsc(f.label) + '</div>' +
+      '<div class="rt-value" id="rtv_' + f.k + '">--</div>' +
+      '<div class="rt-bar"><i id="rtb_' + f.k + '"></i></div>' +
+      '</div>';
+  });
+  box.innerHTML = h;
+}
+
+function rtFx(v, digits, suffix) {
+  var o = rtNum(v);
+  if (!o) return '--';
+  return o.n.toFixed(digits == null ? 2 : digits) + (suffix || '');
+}
+
+function rtBool(v) {
+  if (v === true) return '开';
+  if (v === false) return '关';
+  return '--';
+}
+
+function rtMapText(m) {
+  if (!m || typeof m !== 'object') return '--';
+  var ks = Object.keys(m);
+  if (!ks.length) return '--';
+  return ks.map(function (k) { return k + ' ' + rtFx(m[k], 0); }).join(' · ');
+}
+
+function rtDetailRows(d) {
+  var rows = [];
+  function add(l, v) { rows.push([l, String(v == null || v === '' ? '--' : v)]); }
+  add('TPS 1m / 5m / 15m', rtFx(d.tps1m) + ' / ' + rtFx(d.tps5m) + ' / ' + rtFx(d.tps15m));
+  add('MSPT p95 / p99', rtFx(d.msptP95) + ' / ' + rtFx(d.msptP99) + ' ms');
+  add('各世界实体', rtMapText(d.entityByWorld));
+  add('各世界区块', rtMapText(d.chunkByWorld));
+  add('各世界玩家', rtMapText(d.playersByWorld));
+  add('玩家名单', (Array.isArray(d.players) && d.players.length) ? d.players.join('、') : '无在线玩家');
+  add('难度 / PvP', (d.difficulty || '--') + ' / ' + rtBool(d.pvp));
+  add('默认模式', d.gameMode || '--');
+  add('视距 / 模拟距离', rtFx(d.viewDistance, 0) + ' / ' + rtFx(d.simulationDistance, 0));
+  add('正版验证 / 代理', rtBool(d.onlineMode) + ' / ' + rtBool(d.behindProxy));
+  add('死亡 / PvP 击杀', rtFx(d.deaths, 0) + ' / ' + rtFx(d.pvpKills, 0));
+  add('聊天消息 / 会话数', rtFx(d.chatMessages, 0) + ' / ' + rtFx(d.sessionCount, 0));
+  add('采集来源 / schema', (d.metricsSource || '--') + ' / v' + (d.schemaVersion == null ? '--' : d.schemaVersion));
+  add('插件上报时间', d.pluginTime || '--');
+  add('服务器启动时间', d.startup || '--');
+  return rows;
+}
+
+function rtPaintDetail(picked) {
+  var box = document.getElementById('rtDetail');
+  if (!box) return;
+  if (!rtIsLive() || !picked.detail || !picked.t) { box.hidden = true; box.innerHTML = ''; return; }
+  var rows = rtDetailRows(picked.detail);
+  var h = '<div class="rt-detail-title">心跳明细</div><div class="rt-detail-grid">';
+  rows.forEach(function (r) {
+    h += '<div class="rt-detail-item"><span>' + rtEsc(r[0]) + '</span><b>' + rtEsc(r[1]) + '</b></div>';
+  });
+  h += '</div>';
+  box.innerHTML = h;
+  box.hidden = false;
+}
+
+function rtPaintBeat(picked) {
+  var el = document.getElementById('rtBeat');
+  if (!el) return;
+  if (!rtIsLive() || !picked.t) {
+    el.textContent = rtIsLive() ? '等待第一条心跳…' : '近' + ({ '24h': '24小时', '7d': '7天', '30d': '30天' }[RT_RANGE] || '') + '聚合 · 数据来自 performanceOverview';
+    return;
+  }
+  var d = picked.detail || {};
+  var age = Math.max(0, Math.round((Date.now() - picked.t) / 1000));
+  el.textContent = 'TPS ' + rtFx(d.tps) + ' · 在线 ' + rtFx(d.online, 0) +
+    ' · ' + rtFx(d.mem, 0) + '/' + rtFx(d.memMax, 0) + ' MB · ' + age + 's 前';
+  el.className = 'rt-beat' + (age * 1000 > RT_STALE_MS ? ' stale' : '');
+}
+
+function rtPaintValues(picked) {
+  var n = picked.n;
+  rtFields().forEach(function (f) {
+    var key = rtIsLive() ? f.key : f.key.replace('{r}', RT_RANGE);
+    var r = rtFmt(f, n[key], n);
+    var v = document.getElementById('rtv_' + f.k);
+    var b = document.getElementById('rtb_' + f.k);
+    if (v) v.textContent = r.text;
+    if (b) {
+      if (r.pct === null) { b.style.width = '0%'; b.className = ''; }
+      else {
+        b.style.width = Math.max(0, Math.min(100, r.pct)) + '%';
+        b.className = r.pct >= 85 ? 'hot' : (r.pct >= 65 ? 'warm' : '');
+      }
+    }
+  });
+}
+
+function rtResetTimer() {
+  if (rtTimer) clearInterval(rtTimer);
+  rtTimer = setInterval(rtTick, rtRefreshMs());
+}
+
+function rtSetRange(r) {
+  if (RT_RANGES.indexOf(r) < 0) return;
+  RT_RANGE = r;
+  rtPollTag++;
+  rtWorking = false;
+  rtGoodUrl = '';
+  RT_PHP_DEAD = false;
+  rtFails = 0;
+  rtTickCount = 0;
+  Array.prototype.forEach.call(document.querySelectorAll('#rtRange button'), function (b) {
+    b.className = (b.dataset.r === r) ? 'active' : '';
+  });
+  var t = document.getElementById('rtTitle');
+  if (t) t.textContent = rtIsLive() ? '服务器性能 · 实时' : '服务器性能 · 概览';
+  var card = document.getElementById('rtCard');
+  if (card) card.className = 'rt-card liquid-glass' + (rtIsLive() ? ' rt-live' : '');
+  rtRenderGrid();
+  rtResetTimer();
+  if (rtCache[r]) {
+    rtPaintValues(rtCache[r]); rtPaintBeat(rtCache[r]); rtPaintDetail(rtCache[r]);
+  } else {
+    rtPaintBeat({ n: null, detail: null, t: null });
+    rtPaintDetail({ n: null, detail: null, t: null });
+    rtFields().forEach(function (f) {
+      var v = document.getElementById('rtv_' + f.k);
+      var b = document.getElementById('rtb_' + f.k);
+      if (v) v.textContent = '--';
+      if (b) { b.style.width = '0%'; b.className = ''; }
+    });
+  }
+  rtPoll();
+}
+
+function rtPaint(data, url) {
+  var d = rtPick(data);
+  if (!d) {
+    if (rtIsLive()) throw new Error('等待第一条心跳：/api/latest 还没有数据');
+    throw new Error('字段不匹配：响应里没有 numbers');
+  }
+  rtCache[RT_RANGE] = d;
+  rtPaintValues(d);
+  rtPaintBeat(d);
+  rtPaintDetail(d);
+  rtGoodUrl = url;
+  rtFails = 0;
+  RT_PHP_DEAD = false;
+  rtLastOk = Date.now();
+  rtLastErr = '';
+  var st = document.getElementById('rtState');
+  if (st) {
+    var age = (rtIsLive() && d.t) ? Math.max(0, Math.round((Date.now() - d.t) / 1000)) : 0;
+    var stale = rtIsLive() && age * 1000 > RT_STALE_MS;
+    st.textContent = stale ? '心跳超时 · ' + age + 's 没更新'
+      : (rtIsLive() ? '实时 · ' + age + 's 前' : '已更新 · 刚刚');
+    st.className = 'rt-state ' + (stale ? 'bad' : 'ok');
+    st.title = rtIsLive()
+      ? '插件上报：' + RT_INGEST_URL + '｜读取：' + RT_LATEST_URL
+      : (d.detail && d.detail.timestampF ? '数据时间：' + String(d.detail.timestampF) : '');
+  }
+  var er = document.getElementById('rtErr');
+  if (er) { er.hidden = true; er.textContent = ''; }
+}
+
+function rtFail(msg) {
+  rtFails++;
+  rtLastErr = msg;
+  var st = document.getElementById('rtState');
+  if (st) {
+    var ago = rtLastOk ? Math.round((Date.now() - rtLastOk) / 1000) + ' 秒前' : '未连接';
+    st.textContent = rtLastOk ? '离线 · 保留 ' + ago + ' 数据' : '连接失败';
+    st.className = 'rt-state bad';
+  }
+  var er = document.getElementById('rtErr');
+  if (er) { er.hidden = false; er.textContent = rtExplain(msg); }
+}
+
+function rtExplain(msg) {
+  var m = String(msg);
+  if (m.length > 300) m = m.slice(0, 300) + '…';
+  var base = '取不到' + (rtIsLive() ? '实时' : '性能') + '数据（' + m + '）。';
+  if (rtIsLive()) {
+    if (/等待第一条心跳/.test(m)) {
+      return base + ' ' + RT_INGEST_URL + ' 还没收到插件第一次 POST。' +
+        '确认 Plan 插件里填的是这个地址、且 Pages 已绑定 D1（变量名 DB）。';
+    }
+    if (/不是 JSON|HTTP 404|HTTP 403|响应不是对象/.test(m)) {
+      return base + ' /api/latest 没返回 JSON。确认 functions/api/latest.js 已随 Pages 部署、' +
+        '且 D1 绑定名是 DB（不是别的名字）。';
+    }
+    if (/HTTP 5\d\d|反代未配置/.test(m)) {
+      return base + ' Functions 报错，多半是 status 表不存在或 DB 没绑定。' +
+        'ingest.js 会在首次写入时自动建表，也可以手动执行 CREATE TABLE status(id INTEGER PRIMARY KEY, data TEXT)。';
+    }
+    return base + ' 实时走同源 ' + RT_LATEST_URL + '，不受跨域和 20346 端口影响。' +
+      '检查 Pages Functions 是否部署成功。';
+  }
+  if (/HTTP 403|访问策略|policy/.test(m)) {
+    return base + ' mc.ffurry.cc.cd 的 Cloudflare 访问策略没放行 /v1/performanceOverview。' +
+      '请放行 GET 与 OPTIONS 预检。';
+  }
+  if (/未知操作/.test(m)) {
+    return base + ' 有源站还是旧版 api.php，请把最新版传到两个源站。';
+  }
+  if (/字段不匹配|不是 JSON/.test(m)) {
+    return base + ' 接口返回的不是 numbers 结构，确认地址带 ?server=plan。';
+  }
+  return base + ' 聚合档仍走 ' + RT_ORIGIN_URL + '；浏览器直连需要对方给 ' +
+    'Access-Control-Allow-Origin，没给会自动走 api.php 的 rt_monitor 服务端代取。';
+}
+
+function rtPhpUrl(base) {
+  return base + (base.indexOf('?') >= 0 ? '&' : '?') + 'action=rt_monitor';
+}
+
+function rtEndpoints() {
+  var out = [];
+  function add(u) { if (u && out.indexOf(u) < 0) out.push(u); }
+  if (rtGoodUrl) add(rtGoodUrl);
+  if (rtIsLive()) {
+    add(RT_LATEST_URL + '?_=' + Date.now());
+  } else {
+    add(RT_ORIGIN_URL);
+    if (RT_PROXY_URL) add(String(RT_PROXY_URL).trim());
+    if (!RT_PHP_DEAD) RT_PHP_SOURCES.forEach(function (b) { add(rtPhpUrl(b)); });
+    if (RT_USE_WORKER) add(RT_WORKER_PATH);
+  }
+  return out;
+}
+
+function rtPoll() {
+  var pg = document.getElementById('page-monitor');
+  if (!pg || !pg.classList.contains('active') || document.hidden || rtWorking) return;
+  rtWorking = true;
+  var tag = rtPollTag;
+  var urls = rtEndpoints();
+  var reasons = [];
+  (function next(i) {
+    if (tag !== rtPollTag) return;
+    while (i < urls.length && RT_PHP_DEAD &&
+           RT_PHP_SOURCES.some(function (b) { return urls[i] === rtPhpUrl(b); })) i++;
+    if (i >= urls.length) {
+      rtWorking = false;
+      rtGoodUrl = '';
+      rtFail(reasons.length ? reasons.join('；') : '所有地址均不可用');
+      return;
+    }
+    rtPollOne(urls[i]).then(function (data) {
+      if (tag !== rtPollTag) return;
+      try { rtPaint(data, urls[i]); } catch (e) { reasons.push(urls[i] + ': ' + e.message); next(i + 1); return; }
+      rtWorking = false;
+      RT_PHP_DEAD = false;
+    }).catch(function (e) {
+      if (tag !== rtPollTag) return;
+      var em = String((e && e.message) ? e.message : '失败');
+      reasons.push(urls[i] + ': ' + em);
+      if (RT_PHP_SOURCES.some(function (b) { return urls[i] === rtPhpUrl(b); }) &&
+          /取不到源站|curl 7|连接失败/.test(em)) RT_PHP_DEAD = true;
+      next(i + 1);
+    });
+  })(0);
+}
+
+function rtTick() {
+  rtTickCount++;
+  if (rtFails >= 3 && rtTickCount % 3 !== 0) return;
+  rtPoll();
+}
+
+function rtBoot() {
+  var t = document.getElementById('rtTitle');
+  if (t) t.textContent = rtIsLive() ? '服务器性能 · 实时' : '服务器性能 · 概览';
+  var card = document.getElementById('rtCard');
+  if (card) card.className = 'rt-card liquid-glass' + (rtIsLive() ? ' rt-live' : '');
+  rtRenderGrid();
+  Array.prototype.forEach.call(document.querySelectorAll('#rtRange button'), function (b) {
+    b.addEventListener('click', function () { rtSetRange(b.dataset.r); });
+  });
+  rtPoll();
+  rtResetTimer();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) rtPoll(); });
+  Array.prototype.forEach.call(document.querySelectorAll('.nav-tab'), function (tab) {
+    tab.addEventListener('click', function () {
+      if (tab.dataset.page === 'monitor') setTimeout(rtPoll, 60);
+    });
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', rtBoot);
+} else { rtBoot(); }
+
+</script>
+</body>
+</html>
