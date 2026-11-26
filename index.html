@@ -206,8 +206,8 @@
           <div class="rt-left">
             <div class="rt-hist" id="rtTpsTabs">
               <span class="rt-hist-label">TPS 历史</span>
-              <button type="button" data-t="1m">1m</button>
-              <button type="button" data-t="5m" class="active">5m</button>
+              <button type="button" data-t="1m" class="active">1m</button>
+              <button type="button" data-t="5m">5m</button>
               <button type="button" data-t="15m">15m</button>
             </div>
             <span class="rt-title" id="rtTitle">服务器性能 · 实时</span>
@@ -215,7 +215,6 @@
           <span class="rt-state" id="rtState">连接中…</span>
         </div>
         <div class="rt-grid" id="rtGrid"></div>
-        <div class="rt-beat" id="rtBeat"></div>
         <div class="rt-err" id="rtErr" hidden></div>
       </div>
       <div class="time-tabs">
@@ -1622,14 +1621,14 @@ setTimeout(hideLoader, LOADER_TIMEOUT + 2000);
 var RT_DATA_URL = 'https://mc.xfan.l.cd/api/ingest';
 var RT_FALLBACK_URL = '/api/latest';
 var RT_INGEST_URL = 'https://mc.xfan.l.cd/api/ingest';
-var RT_REFRESH_MS = 10000;
+var RT_REFRESH_MS = 15000;
 var RT_TIMEOUT_MS = 2400;
 var RT_JSONP_TIMEOUT_MS = 1200;
 var RT_STALE_MS = 90000;
 var RT_MEM_MAX_MB = 8192;
 var RT_BAR_MIN_PCT = 3;
 var RT_TPS_RANGES = ['1m', '5m', '15m'];
-var RT_TPS_RANGE = '5m';
+var RT_TPS_RANGE = '1m';
 
 var RT_FIELDS = [
   { k: 'tps',         label: 'TPS',        key: '@tps',        kind: 'num',   unit: '',      max: 20,    reverse: true, barHint: '满 TPS 20 · 越低越危险' },
@@ -1901,17 +1900,12 @@ function rtRenderGrid() {
   var h = '';
   rtFields().forEach(function (f) {
     h += '<div class="rt-item' + (f.kind === 'text' ? ' rt-text' : '') + '" data-k="' + f.k + '">' +
-      '<div class="rt-label" id="rtl_' + f.k + '" title="' + rtEsc(f.barHint || '') + '">' + rtEsc(f.label) + '</div>' +
+      '<div class="rt-label" id="rtl_' + f.k + '" title="' + rtEsc(f.barHint || '') + '">' + rtEsc(f.k === 'tps' ? 'TPS · ' + RT_TPS_RANGE : f.label) + '</div>' +
       '<div class="rt-value" id="rtv_' + f.k + '">--</div>' +
       '<div class="rt-bar"><i id="rtb_' + f.k + '"></i></div>' +
       '</div>';
   });
   box.innerHTML = h;
-}
-function rtFx(v, digits) {
-  var o = rtNum(v);
-  if (!o) return '--';
-  return o.n.toFixed(digits == null ? 2 : digits);
 }
 function rtPaintValues(picked) {
   var n = picked.n;
@@ -1936,23 +1930,13 @@ function rtPaintValues(picked) {
     }
   });
 }
-function rtPaintBeat(picked) {
-  var el = document.getElementById('rtBeat');
-  if (!el) return;
-  if (!picked.t) { el.textContent = '正在等待服务器数据…'; el.className = 'rt-beat'; return; }
-  var d = picked.detail || {};
-  var age = Math.max(0, Math.round((Date.now() - picked.t) / 1000));
-  el.textContent = 'TPS ' + rtFx(d[rtTpsKey()]) + ' · 在线 ' + rtFx(d.online, 0) +
-    ' · ' + rtFx(d.mem, 0) + '/' + RT_MEM_MAX_MB + ' MB · 数据 ' + age + ' 秒前 · 每 10 秒刷新';
-  el.className = 'rt-beat' + (age * 1000 > RT_STALE_MS ? ' stale' : '');
-}
 function rtSetTpsRange(r) {
   if (RT_TPS_RANGES.indexOf(r) < 0) return;
   RT_TPS_RANGE = r;
   Array.prototype.forEach.call(document.querySelectorAll('#rtTpsTabs button'), function (b) {
     b.className = (b.dataset.t === r) ? 'active' : '';
   });
-  if (rtCache) { rtPaintValues(rtCache); rtPaintBeat(rtCache); }
+  if (rtCache) rtPaintValues(rtCache);
 }
 function rtResetTimer() {
   if (rtTimer) clearInterval(rtTimer);
@@ -1963,7 +1947,6 @@ function rtPaint(data, url) {
   if (!d) throw new Error('等待第一条心跳：数据源还没有数据');
   rtCache = d;
   rtPaintValues(d);
-  rtPaintBeat(d);
   rtGoodUrl = url;
   rtFails = 0;
   rtLastOk = Date.now();
@@ -1976,7 +1959,7 @@ function rtPaint(data, url) {
     var sec = Math.round(dataAge / 1000);
     st.textContent = stale ? '数据可能不是最新的' : '实时 · 刚刚刷新';
     st.className = 'rt-state ' + (stale ? 'bad' : 'ok flash');
-    st.title = '每 10 秒自动刷新 · 数据来自 ' + sec + ' 秒前的心跳';
+    st.title = '每 15 秒自动刷新 · 数据来自 ' + sec + ' 秒前的心跳';
     if (!stale) {
       void st.offsetWidth;
       setTimeout(function () { try { st.classList.remove('flash'); } catch (e) {} }, 900);

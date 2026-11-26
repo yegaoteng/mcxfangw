@@ -1111,10 +1111,6 @@ input[type="date"].xinput { color-scheme: light dark; }
 .rt-err::before { content: ''; position: absolute; left: 13px; top: 17px;
                   width: 7px; height: 7px; border-radius: 50%;
                   background: #f5a524; box-shadow: 0 0 0 3px rgba(245,165,36,.16); }
-.rt-beat { margin-top: 12px; font-size: 11.5px; line-height: 1.6;
-           color: var(--text-dim); font-variant-numeric: tabular-nums;
-           word-break: break-all; }
-.rt-beat.stale { color: #f5a524; }
 .rt-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
 .rt-hist { display: inline-flex; align-items: center; gap: 2px; padding: 3px 5px;
            border-radius: 11px; background: rgba(127,127,127,.14); }
