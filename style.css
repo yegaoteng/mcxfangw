@@ -1086,12 +1086,6 @@ input[type="date"].xinput { color-scheme: light dark; }
 .rt-card { padding: 18px; margin-bottom: 22px; }
 .rt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
 .rt-title { font-size: 16px; font-weight: 700; }
-.rt-range { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px;
-           border-radius: 12px; background: rgba(127,127,127,.14); }
-.rt-range button { border: 0; background: transparent; cursor: pointer;
-                   font-size: 10.5px; padding: 4px 8px; border-radius: 9px;
-                   color: var(--text-dim); transition: .2s; white-space: nowrap; }
-.rt-range button.active { background: var(--accent); color: #fff; }
 .rt-state { font-size: 12px; padding: 4px 10px; border-radius: 12px;
             background: var(--glass-bg); border: 1px solid var(--glass-border);
             display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
