@@ -1623,8 +1623,8 @@ var RT_DATA_URL = 'https://mc.xfan.l.cd/api/ingest';
 var RT_FALLBACK_URL = '/api/latest';
 var RT_INGEST_URL = 'https://mc.xfan.l.cd/api/ingest';
 var RT_REFRESH_MS = 10000;
-var RT_TIMEOUT_MS = 3200;
-var RT_JSONP_TIMEOUT_MS = 1500;
+var RT_TIMEOUT_MS = 2400;
+var RT_JSONP_TIMEOUT_MS = 1200;
 var RT_STALE_MS = 90000;
 var RT_MEM_MAX_MB = 8192;
 var RT_BAR_MIN_PCT = 3;
@@ -1650,9 +1650,9 @@ var RT_FIELDS = [
   { k: 'gameMode',    label: '默认模式',   kind: 'text', get: function (d) { return rtTxt(d.gameMode); } },
   { k: 'onlineMode',  label: '正版验证',   kind: 'text', get: function (d) { return rtOnOff(d.onlineMode); } },
   { k: 'behindProxy', label: '代理接入',   kind: 'text', get: function (d) { return rtOnOff(d.behindProxy); } },
-  { k: 'entityByWorld',   label: '各世界实体', kind: 'text', get: function (d) { return rtJoin(d.entityByWorld); } },
-  { k: 'chunkByWorld',    label: '各世界区块', kind: 'text', get: function (d) { return rtJoin(d.chunkByWorld); } },
-  { k: 'playersByWorld',  label: '各世界玩家', kind: 'text', get: function (d) { return rtJoin(d.playersByWorld); } },
+  { k: 'entityByWorld',   label: '各世界实体', kind: 'text', multiline: true, key: 'entityByWorld', get: function (d) { return rtJoin(d.entityByWorld); } },
+  { k: 'chunkByWorld',    label: '各世界区块', kind: 'text', multiline: true, key: 'chunkByWorld',  get: function (d) { return rtJoin(d.chunkByWorld); } },
+  { k: 'playersByWorld',  label: '各世界玩家', kind: 'text', multiline: true, key: 'playersByWorld',get: function (d) { return rtJoin(d.playersByWorld); } },
   { k: 'players',     label: '在线名单',   kind: 'text', get: function (d) { return rtJoin(d.players); } },
   { k: 'schemaVersion', label: 'Schema 版本', kind: 'text', get: function (d) { return d.schemaVersion == null ? '--' : 'v' + d.schemaVersion; } }
 ];
@@ -1662,6 +1662,7 @@ function rtTpsKey() {
 }
 
 var rtTimer = null, rtWorking = false, rtGoodUrl = '', rtFails = 0, rtLastOk = 0, rtTickCount = 0;
+var rtLastFetch = 0, rtPollStart = 0;
 var rtCache = null, rtPollTag = 0;
 var rtLastErr = '';
 
@@ -1881,6 +1882,19 @@ function rtFmt(f, raw, row) {
   return { text: text, pct: p };
 }
 
+function rtWorldLines(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) {
+    return '<div class="rt-world-row zero"><span>暂无数据</span><b>--</b></div>';
+  }
+  var ks = Object.keys(v);
+  if (!ks.length) return '<div class="rt-world-row zero"><span>暂无数据</span><b>--</b></div>';
+  return ks.map(function (k) {
+    var zero = Number(v[k]) === 0;
+    return '<div class="rt-world-row' + (zero ? ' zero' : '') + '">' +
+      '<span>' + rtEsc(k) + '</span><b>' + rtEsc(rtTxt(v[k])) + '</b></div>';
+  }).join('');
+}
+
 function rtRenderGrid() {
   var box = document.getElementById('rtGrid');
   if (!box) return;
@@ -1908,7 +1922,10 @@ function rtPaintValues(picked) {
     var b = document.getElementById('rtb_' + f.k);
     var lb = document.getElementById('rtl_' + f.k);
     if (lb && f.k === 'tps') lb.textContent = 'TPS · ' + RT_TPS_RANGE;
-    if (v) v.textContent = r.text;
+    if (v) {
+      if (f.multiline) v.innerHTML = rtWorldLines(n[key]);
+      else v.textContent = r.text;
+    }
     if (b) {
       if (r.pct === null) { b.style.width = '0%'; b.style.background = ''; b.className = ''; }
       else {
@@ -1926,7 +1943,7 @@ function rtPaintBeat(picked) {
   var d = picked.detail || {};
   var age = Math.max(0, Math.round((Date.now() - picked.t) / 1000));
   el.textContent = 'TPS ' + rtFx(d[rtTpsKey()]) + ' · 在线 ' + rtFx(d.online, 0) +
-    ' · ' + rtFx(d.mem, 0) + '/' + RT_MEM_MAX_MB + ' MB · ' + age + ' 秒前';
+    ' · ' + rtFx(d.mem, 0) + '/' + RT_MEM_MAX_MB + ' MB · 数据 ' + age + ' 秒前 · 每 10 秒刷新';
   el.className = 'rt-beat' + (age * 1000 > RT_STALE_MS ? ' stale' : '');
 }
 function rtSetTpsRange(r) {
@@ -1950,14 +1967,20 @@ function rtPaint(data, url) {
   rtGoodUrl = url;
   rtFails = 0;
   rtLastOk = Date.now();
+  rtLastFetch = Date.now();
   rtLastErr = '';
   var st = document.getElementById('rtState');
   if (st) {
-    var age = Math.max(0, Math.round((Date.now() - d.t) / 1000));
-    var stale = age * 1000 > RT_STALE_MS;
-    st.textContent = stale ? '数据可能不是最新的' : '实时 · ' + age + ' 秒前';
-    st.className = 'rt-state ' + (stale ? 'bad' : 'ok');
-    st.title = '数据每 10 秒自动更新';
+    var dataAge = Math.max(0, Date.now() - d.t);
+    var stale = dataAge > RT_STALE_MS;
+    var sec = Math.round(dataAge / 1000);
+    st.textContent = stale ? '数据可能不是最新的' : '实时 · 刚刚刷新';
+    st.className = 'rt-state ' + (stale ? 'bad' : 'ok flash');
+    st.title = '每 10 秒自动刷新 · 数据来自 ' + sec + ' 秒前的心跳';
+    if (!stale) {
+      void st.offsetWidth;
+      setTimeout(function () { try { st.classList.remove('flash'); } catch (e) {} }, 900);
+    }
   }
   var er = document.getElementById('rtErr');
   if (er) { er.hidden = true; er.textContent = ''; }
@@ -1995,6 +2018,7 @@ function rtPoll() {
   var pg = document.getElementById('page-monitor');
   if (!pg || !pg.classList.contains('active') || document.hidden || rtWorking) return;
   rtWorking = true;
+  rtPollStart = Date.now();
   var tag = rtPollTag;
   var urls = rtEndpoints();
   var reasons = [];
@@ -2019,7 +2043,10 @@ function rtPoll() {
 }
 function rtTick() {
   rtTickCount++;
-  if (rtFails >= 3 && rtTickCount % 3 !== 0) return;
+  if (rtWorking && rtPollStart && Date.now() - rtPollStart > RT_REFRESH_MS - 400) {
+    rtWorking = false;
+    rtPollTag++;
+  }
   rtPoll();
 }
 function rtBoot() {

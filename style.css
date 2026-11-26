@@ -1125,10 +1125,25 @@ input[type="date"].xinput { color-scheme: light dark; }
 .rt-hist button.active { background: var(--accent); color: #fff; }
 .rt-item.rt-text .rt-value { font-size: 14px; font-weight: 600; line-height: 1.45; }
 .rt-item.rt-text .rt-bar { opacity: .4; }
+.rt-world-row { display: flex; align-items: baseline; justify-content: space-between;
+                gap: 10px; min-width: 0; padding: 3px 0; font-size: 12.5px;
+                font-family: inherit; font-variant-numeric: tabular-nums; }
+.rt-world-row + .rt-world-row { border-top: 1px solid rgba(127,127,127,.16); }
+.rt-world-row span { color: var(--text-dim); overflow: hidden;
+                     text-overflow: ellipsis; white-space: nowrap; }
+.rt-world-row b { font-weight: 700; flex: none; }
+.rt-world-row.zero { opacity: .42; }
+.rt-state.flash::before { animation: rtFlash .9s ease-out; }
+@keyframes rtFlash {
+  0%   { transform: scale(.55); box-shadow: 0 0 0 0 rgba(34,197,94,.55); }
+  45%  { transform: scale(1.45); box-shadow: 0 0 0 7px rgba(34,197,94,.18); }
+  100% { transform: scale(1); box-shadow: 0 0 0 3px rgba(34,197,94,.20); }
+}
 @media (max-width: 480px) {
   .rt-card { padding: 14px; }
   .rt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .rt-value { font-size: 17px; }
   .rt-item.rt-text .rt-value { font-size: 12.5px; }
+  .rt-world-row { font-size: 11.5px; padding: 2px 0; }
   .rt-hist-label { display: none; }
 }
