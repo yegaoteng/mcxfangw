@@ -118,17 +118,21 @@
            
 
           if (/invalid_grant/i.test(t)) {
-            throw new Error('HTTP 400 invalid_grant：授权码被 Prism 拒绝。'
-              + '多为 Worker 的 CLIENT_ID 与网页 AUTH.clientId 不一致、'
-              + 'redirect_uri 不一致，或 code 已用过/过期。请重新点授权（不要刷新回调页）');
+            console.warn('[授权] invalid_grant：' + t.slice(0, 200));
+            throw new Error('授权已过期，请重新授权～');
           }
-          throw new Error('HTTP ' + r.status + ' ' + t.slice(0, 120));
+          console.warn('[授权] HTTP ' + r.status + ' ' + t.slice(0, 200));
+          throw new Error('授权服务暂时不可用，请稍后再试～');
         }
-        try { return JSON.parse(t); } catch (e) { throw new Error('返回不是 JSON：' + t.slice(0, 120)); }
+        try { return JSON.parse(t); } catch (e) {
+          console.warn('[授权] 响应不是 JSON：' + t.slice(0, 200));
+          throw new Error('授权服务暂时不可用，请稍后再试～');
+        }
       });
     }, function (e) {
       if (timer) clearTimeout(timer);
-      throw new Error(e && e.name === 'AbortError' ? '请求超时' : ('连不上回调服务（可能被跨域拦截）：' + (e && e.message || e)));
+      console.warn('[授权] 请求失败：' + (e && e.message || e));
+      throw new Error(e && e.name === 'AbortError' ? '授权响应有点慢，请再试一次～' : '暂时连不上授权服务，请稍后再试～');
     });
   }
    
@@ -171,11 +175,11 @@
   function authStart() {
     if (!AUTH.enabled) return;
     if (!AUTH.clientId) {
-      toast($('lgMsg'), '未配置 Client ID，请先在代码里填 AUTH.clientId', false);
+      toast($('lgMsg'), '该登录方式暂未开放，请用账号密码登录～', false);
       return;
     }
     if (!window.crypto || !window.crypto.subtle || !window.crypto.getRandomValues) {
-      toast($('lgMsg'), '授权登录需要 HTTPS 安全环境，请用 https 打开本站', false);
+      toast($('lgMsg'), '当前浏览器暂不支持授权登录，请换个浏览器试试～', false);
       return;
     }
     var btn = $('lgAuthBtn');
@@ -195,7 +199,8 @@
       location.href = AUTH.authorizeUrl + '?' + q;
     }).catch(function (e) {
       if (btn) { btn.disabled = false; btn.textContent = '使用 Auth Login 授权登录'; }
-      toast($('lgMsg'), '生成 PKCE 失败：' + (e && e.message || e), false);
+      console.warn('[授权] PKCE 生成失败：' + (e && e.message || e));
+      toast($('lgMsg'), '授权登录暂时没准备好，请重试一次～', false);
     });
   }
   function authCallback() {
@@ -205,16 +210,17 @@
     if (!code && !err) return;
     authCleanUrl();
     if (err) {
-      authFail('授权未完成：' + (qs.get('error_description') || err));
+      console.warn('[授权] 授权未完成：' + (qs.get('error_description') || err));
+      authFail('授权没完成，请再试一次～');
       return;
     }
     var saved = authLoad();
     if (!saved || !saved.v || !state || state !== saved.s) {
-      authFail('授权校验失败（state 不匹配或已过期），请重新授权');
+      authFail('授权已过期，请重新授权～');
       return;
     }
     if (Date.now() - (saved.t || 0) > AUTH_TTL) {
-      authFail('授权已超时（超过 5 分钟），请重新授权');
+      authFail('授权时间有点久，请重新授权～');
       return;
     }
     authClear();
@@ -228,13 +234,14 @@
       });
       return u;
     }).then(function (u) {
-      if (!u.sub) throw new Error('回调没返回用户唯一标识（sub），请检查 Worker 返回值');
+      if (!u.sub) throw new Error('授权信息不完整，请重新授权～');
       api('auth_login', {
         sub: u.sub, name: u.name, email: u.email,
         access_token: u.access_token || ''
       }, function (res) {
         if (!res || !res.ok) {
-          authFail('授权登录失败：' + ((res && res.message) || '服务器无响应'));
+          console.warn('[授权] 后端返回：' + ((res && res.message) || '无响应'));
+          authFail('授权登录没完成，请再试一次～');
           return;
         }
         xsSet(TOKEN_KEY, res.token);
@@ -245,7 +252,9 @@
         setTimeout(closeLogin, 700);
       });
     }).catch(function (e) {
-      authFail('授权登录失败：' + (e && e.message || e));
+      console.warn('[授权] 登录失败：' + (e && e.message || e));
+      authFail(/授权|重新授权|重试|再试/.test(String(e && e.message || ''))
+        ? String(e.message) : '授权登录没完成，请再试一次～');
     });
   }
   function initAuthLogin() {
@@ -428,8 +437,19 @@
   }
   var TOKEN_KEY = 'xfan_token';
   function isLogin() { return xsGet(TOKEN_KEY, '') !== ''; }
+  var TECH_RE = /HTTP|https?:\/\/|api\.php|db\.php|\.php\b|JSON|CORS|跨域|curl|SQL|PDO|Fatal|Warning|Undefined|Worker|源站|旧版|invalid_grant|CLIENT_ID|PKCE|callback=|action=|__|混合内容|防爬|CDN|403|404|502|500|接口|路由|部署|变量|数据表|状态不匹配|\d{3}\s/;
+  function friendlyMsg(msg) {
+    var t = String(msg == null ? '' : msg);
+    if (!t) return t;
+    if (TECH_RE.test(t)) {
+      try { console.warn('[提示已折叠] ' + t); } catch (e) {}
+      return '服务暂时有点问题，请稍后再试～';
+    }
+    return t;
+  }
   function toast(el, msg, ok) {
     if (!el) return;
+    if (ok === false) msg = friendlyMsg(msg);
     el.textContent = msg;
     el.className = 'xmsg ' + (ok ? 'ok' : 'err');
     if (msg) setTimeout(function () { if (el.textContent === msg) { el.textContent = ''; el.className = 'xmsg'; } }, 4000);
@@ -487,6 +507,7 @@
    
   var toastTimer = null;
   function showToast(msg, isErr) {
+    if (isErr) msg = friendlyMsg(msg);
     var el = $('xToast');
     if (!el) { el = document.createElement('div'); el.id = 'xToast'; el.className = 'xtoast'; document.body.appendChild(el); }
     el.className = 'xtoast' + (isErr ? ' err' : '');
@@ -516,7 +537,7 @@
       cleanup();
       
       
-      cb({ ok: false, __fail: true, __timeout: true, message: '接口超时，服务器炸了请访问mc.xfan.l.cd/api后再次尝试' });
+      cb({ ok: false, __fail: true, __timeout: true, message: '服务器响应有点慢，请稍后再试～' });
     }, timeout || 20000);
     function cleanup() {
       clearTimeout(timer);
@@ -525,7 +546,7 @@
     }
     window[name] = function (j) {
       cleanup();
-      cb(j || { ok: false, __fail: true, message: '接口返回为空' });
+      cb(j || { ok: false, __fail: true, message: '服务器暂时没有回应，请稍后再试～' });
     };
     var d = {};
     for (var k in data) if (Object.prototype.hasOwnProperty.call(data, k)) d[k] = data[k];
@@ -534,7 +555,7 @@
     s.src = base + (base.indexOf('?') > -1 ? '&' : '?') + toQuery(d);
     s.onerror = function () {
       cleanup();
-      cb({ ok: false, __fail: true, message: '接口不可达：服务器炸了请访问mc.xfan.l.cd/api/后再次尝试登陆'});
+      cb({ ok: false, __fail: true, message: '暂时连不上服务器，请稍后再试～' });
     };
     document.body.appendChild(s);
   }
@@ -578,7 +599,7 @@
       window.addEventListener('message', onMsg);
       timer = setTimeout(function () {
         console.warn('[接口] iframe 超时：' + base);
-        fin({ ok: false, __fail: true, __timeout: true, message: 'iframe 超时' });
+        fin({ ok: false, __fail: true, __timeout: true, message: '服务器响应有点慢，请稍后再试～' });
       }, to);
 
       var form = document.createElement('form');
@@ -640,7 +661,7 @@
 
       timer = setTimeout(function () {
         console.warn('[接口] CSS 通道超时：' + base);
-        fin({ ok: false, __fail: true, __timeout: true, message: 'CSS 通道超时' });
+        fin({ ok: false, __fail: true, __timeout: true, message: '服务器响应有点慢，请稍后再试～' });
       }, to);
       link.onload = function () {
         
@@ -814,8 +835,8 @@
       if (idx >= list.length) {
          
         if (legacyHit) {
-          cb({ ok: false, message: '后端 api.php 是旧版：服务器不认识 ' + action
-            + '。请把最新版 api.php 和 db.php 上传到所有源站（含 Worker 回源的主机）' });
+          console.warn('[接口] 所有入口均为旧版，不认识 ' + action);
+          cb({ ok: false, message: '服务正在更新中，请稍后再试～' });
           return;
         }
         console.error('[接口] 所有地址都不可用：', list);
@@ -828,7 +849,7 @@
           setTimeout(next, wait);
           return;
         }
-        cb({ ok: false, message: '所有接口地址都连不上（已试 ' + list.length + ' 个地址 × ' + (NET_RETRY + 1) + ' 轮）' });
+        cb({ ok: false, message: '暂时连不上服务器，请稍后再试～' });
         return;
       }
       var base = list[idx++];
@@ -1009,14 +1030,14 @@
         if (!j.writable) {
           console.warn('[接口] 目录不可写，注册/反馈会失败：' + j.dir);
           var el = $('lgMsg');
-          if (el && !el.textContent) toast(el, '注意：接口目录不可写，注册可能失败（需设 755/777）', false);
+          if (el && !el.textContent) toast(el, '服务正在维护，注册可能暂时不可用～', false);
         }
       } else {
         console.warn('[接口] 连通失败：' + j.message + ' → ' + API_BASE);
         
         if (j.message) {
           var el = $('lgMsg');
-          if (el && !el.textContent) toast(el, '接口异常：' + j.message, false);
+          if (el && !el.textContent) toast(el, '服务暂时有点问题，请稍后再试～', false);
         }
       }
     });
@@ -1152,13 +1173,14 @@
     var html = '';
     items.forEach(function (it) {
       var cls = it.state === 'ok' ? 'ok' : (it.state === 'bad' ? 'bad' : 'test');
-      var txt = it.state === 'ok' ? '正常' : (it.state === 'bad' ? '离线' : '测试中');
-      if (it.reason) txt = it.reason;   
+      var txt = it.state === 'ok' ? '正常' : (it.state === 'bad' ? '暂时连不上' : '测试中');
+      if (it.reason && /离线/.test(it.reason)) txt = '网络未连接';
+      var tip = it.reason ? (it.reason + (it.detail ? '｜' + it.detail : '')) : '';
       html += '<li data-url="' + esc(it.url) + '">' +
                 '<i class="api-dot ' + cls + '"></i>' +
                 '<span class="api-name">' + esc(it.name) + '</span>' +
                 (it.tag ? '<span class="api-tag">' + esc(it.tag) + '</span>' : '') +
-                '<span class="api-ms" title="' + esc(it.reason || '') + '">' + txt +
+                '<span class="api-ms" title="' + esc(tip) + '">' + txt +
                   (it.ms && it.state === 'ok' ? ' · ' + it.ms + 'ms' : '') + '</span>' +
               '</li>';
     });
@@ -1172,8 +1194,8 @@
     var d = document.createElement('div');
     d.className = 'api-summary ' + (okCount > 0 ? 'ok' : 'bad');
     d.textContent = okCount > 0
-      ? ('✓ ' + okCount + ' / ' + total + ' 个接口可用，将自动使用最快的一个')
-      : '✕ 所有接口离线，请检查网络或稍后再试';
+      ? ('✓ 连接正常，已自动选最快的线路')
+      : '暂时连不上服务器，请稍后再试～';
     box.appendChild(d);
   }
    
@@ -1424,7 +1446,7 @@
        
       var slow = setTimeout(function () {
         var el = $('lgMsg');
-        if (el) toast(el, '正在逐个尝试接口地址（服务器偶尔会拦截，多试几次通常能过）', true);
+        if (el) toast(el, '正在连接服务器，请稍等～', true);
       }, 2500);
       ensureApi(function (ok) {
         clearTimeout(slow);
@@ -1507,7 +1529,7 @@
         toast($('lgMsg'), '', true);
         api('login', { user: u, pass: p }, function (j) {
           btnLoading(self, false);
-          if (!j) return toast($('lgMsg'), '登录失败：服务器没有响应，请稍后重试', false);
+          if (!j) return toast($('lgMsg'), '暂时没收到回应，请稍后再试～', false);
           if (!j.ok) {
             var locked = loginNoteFail();
             if (locked > 0) {

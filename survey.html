@@ -178,7 +178,7 @@ function chGet(base, data, cb) {
 function chJsonp(base, data, cb) {
   var name = 'xfan_cb_' + (++jsonpSeq);
   var sc = document.createElement('script');
-  var timer = setTimeout(function () { cleanup(); cb(FAIL('JSONP 超时')); }, API_TIMEOUT);
+  var timer = setTimeout(function () { cleanup(); cb(FAIL('服务器响应有点慢，请稍后再试～')); }, API_TIMEOUT);
   function cleanup() {
     clearTimeout(timer);
     try { delete window[name]; } catch (e) { window[name] = undefined; }
@@ -281,7 +281,7 @@ $('submit').onclick = function () {
   msg('正在提交…', true);
   api('survey_submit', { q1: q1, q2: q2, q3: q3 }, function (j) {
     btn.classList.remove('is-busy');
-    if (!j) return msg('提交失败：服务器没有响应，请稍后再试', false);
+    if (!j) return msg('暂时没收到回应，请稍后再试～', false);
     if (!j.ok) return msg(j.message || '提交失败', false);
     $('formCard').style.display = 'none';
     $('doneCard').style.display = '';
@@ -301,7 +301,7 @@ $('submit').onclick = function () {
     if (!j) {
       $('formCard').style.display = 'none';
       $('lockCard').style.display = '';
-      $('lockMsg').innerHTML = '接口连接失败，请检查网络后重试。<br><a href="index.html">返回首页 →</a>';
+      $('lockMsg').innerHTML = '暂时连不上服务器，稍后再来看看吧～<br><a href="index.html">返回首页 →</a>';
       return;
     }
     if (!j.ok) {
