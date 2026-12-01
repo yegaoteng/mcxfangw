@@ -61,16 +61,16 @@
   const SELECTOR = [
     '.liquid-glass', '[data-liquid]',
     '.nav-tab', '.theme-switch', '.addr-tag', '.time-tab', '.mode-opt',
-    '.rt-hist button', '.xbtn', '.xmtab', '.find-opt',
-    '.link-item', '.theme-item', '.color-item', '.faq-item', '.rt-item',
-    '.stat-item', '.xmodal-box', '.api-status', '.sidebar', '.scroll-ring',
-    '.rt-state', '.rt-err', '.lock-tip', '.fb-card', '.survey-banner',
-    '.theme-banner', '.me-block', '.motd', '.players-list',
+    '.xbtn', '.xmtab', '.find-opt',
+    '.link-item', '.theme-item', '.color-item', '.faq-item',
+    '.stat-item', '.xmodal-box', '.api-status', '.scroll-ring',
+    '.lock-tip', '.fb-card', '.survey-banner',
+    '.theme-banner', '.me-block', '.motd', '.players-list', '.eclock',
     '.card', '.btn', '.hintbox', '.res', '.lock'
   ].join(',');
 
-  const STATIC_SEL = '.xmodal-box,.sidebar,.scroll-ring,.rt-state,.rt-err,.lock-tip,.api-status,.survey-banner,.theme-banner';
-  const BUTTON_SEL = 'button,.xbtn,.nav-tab,.time-tab,.mode-opt,.xmtab,.addr-tag,.theme-switch,.find-opt,.rt-hist button,.link-item,.theme-item,.color-item,.faq-item,.scroll-ring';
+  const STATIC_SEL = '.xmodal-box,.lock-tip,.api-status,.survey-banner,.theme-banner';
+  const BUTTON_SEL = 'button,.xbtn,.nav-tab,.time-tab,.mode-opt,.xmtab,.addr-tag,.theme-switch,.find-opt,.link-item,.theme-item,.color-item,.faq-item,.scroll-ring';
   const SKIP_SEL = 'input,textarea,select,option,.xinput,.marquee,.flip-cell,.lg-lit,.lg-vl,#topBlur,#bg-loader,#decoBlur,.xmodal,.img-preview,.xtoast';
 
   let defs = null;
@@ -82,6 +82,7 @@
   let scanTimer = null;
   let resizeTimer = null;
   let ro = null;
+  let io = null;
   const glassList = [];
   const filterCache = new Map();
 
@@ -190,9 +191,9 @@
   function applyFilter(el, strength) {
     if (!IS_SUPPORTED || !el.isConnected) return;
     const r = el.getBoundingClientRect();
-    const w = r.width || el.offsetWidth;
-    const h = r.height || el.offsetHeight;
-    if (w < 8 || h < 8) return;
+    const w = r.width;
+    const h = r.height;
+    if (w < 8 || h < 8) { el.__lgFilter = ''; return; }
     const f = getFilter(w, h, strength || 1);
     const chain = 'url(#' + f.id + ')' + FILTER_SUFFIX;
     el.style.setProperty('backdrop-filter', chain, 'important');
@@ -349,6 +350,7 @@
 
   function shouldMount(el) {
     if (!el || el.nodeType !== 1) return false;
+    if (el.closest && el.closest('.sidebar')) return false;
     if (el.dataset && el.dataset.lg === 'off') return false;
     if (el.classList && (el.classList.contains('lg-no') || el.classList.contains('lg-lit') || el.classList.contains('lg-vl'))) return false;
     if (el.id === 'lgVolumetric') return false;
@@ -369,12 +371,18 @@
     const lit = document.createElement('span');
     lit.className = 'lg-lit';
     lit.setAttribute('aria-hidden', 'true');
-    el.insertBefore(lit, el.firstChild);
+    const rim = document.createElement('span');
+    rim.className = 'lg-rim';
+    rim.setAttribute('aria-hidden', 'true');
+    el.insertBefore(rim, el.firstChild);
+    el.insertBefore(lit, rim);
     el.__lgLit = lit;
+    el.__lgRim = rim;
     glassList.push(el);
     if (!el.matches(STATIC_SEL)) bind(el);
     applyFilter(el, 1);
     if (ro) ro.observe(el);
+    if (io) io.observe(el);
   }
 
   function scheduleDrain() {
@@ -410,8 +418,8 @@
     }, 100);
   }
 
-  function fixMissing() {
-    glassList.forEach(function (el) {
+  function fixMissing(only) {
+    (only ? [only] : glassList).forEach(function (el) {
       if (!el.isConnected || el.__lgFilter) return;
       const r = el.getBoundingClientRect();
       if (r.width >= 8 && r.height >= 8) applyFilter(el, 1);
@@ -422,6 +430,11 @@
     ensureDefs();
     ensureVolumetric();
     if (window.ResizeObserver) ro = new ResizeObserver(onResize);
+    if (window.IntersectionObserver) {
+      io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) fixMissing(en.target); });
+      }, { rootMargin: '60px' });
+    }
     document.addEventListener('pointermove', onGlobalMove, { passive: true });
     document.addEventListener('pointerup', onGlobalUp, { passive: true });
     document.addEventListener('pointercancel', onGlobalUp, { passive: true });
@@ -429,7 +442,12 @@
     const mo = new MutationObserver(function (muts) {
       let need = false;
       for (let i = 0; i < muts.length; i++) {
-        const ns = muts[i].addedNodes;
+        const mu = muts[i];
+        if (mu.type === 'attributes') {
+          if (mu.target && mu.target.classList && mu.target.classList.contains('page')) need = true;
+          continue;
+        }
+        const ns = mu.addedNodes;
         for (let j = 0; j < ns.length; j++) {
           const n = ns[j];
           if (n.nodeType !== 1) continue;
@@ -444,8 +462,9 @@
         scanTimer = setTimeout(function () { scan(document.body); }, 60);
       }
     });
-    mo.observe(document.body, { childList: true, subtree: true });
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     document.addEventListener('click', function () { setTimeout(fixMissing, 80); }, true);
+    window.addEventListener('pageshow', function () { setTimeout(fixMissing, 60); });
     scan(document.body);
   }
 

@@ -156,8 +156,8 @@ body, .wrap, .page, .card, .intro, .faq-item,
   box-shadow:
     0 8px 26px rgba(90, 6, 16, .3),
     inset 0 0 0 1px rgba(255, 215, 106, .14) !important;
-  backdrop-filter: blur(12px) saturate(1.25) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(1.25) !important;
+  
+  
 }
 .sec-title::before {
   background: linear-gradient(180deg, #ffd76a, #c31432) !important;
