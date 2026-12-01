@@ -512,8 +512,7 @@ body.anim-pause #decoBlur { opacity: 0 !important; }
 .me-fold-title {
   display: flex; align-items: center; justify-content: space-between;
   cursor: pointer; user-select: none;
-  margin-top: 14px; padding-top: 12px;
-  border-top: 1px dashed var(--glass-border, rgba(255,255,255,.18));
+  margin-top: 0; padding-top: 0; border-top: 0;
   font-size: 14px; font-weight: 600;
 }
 .me-fold-arrow {
@@ -649,7 +648,8 @@ width: 56px; height: 56px; border-radius: 18px; flex: 0 0 auto; background: var(
 display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700;
 }
 .me-basic { flex: 1 1 200px; min-width: 180px; }
-.me-block { margin-top: 22px; border-top: 1px solid var(--glass-border); padding-top: 16px; }
+.me-block { margin-top: 18px; padding: 16px 18px; border-radius: 22px;
+              border: 1px solid var(--glass-border); background: var(--glass-bg); }
 .me-block-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
 .me-row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
 .me-row .xinput { flex: 1 1 180px; width: auto; }
@@ -1092,6 +1092,12 @@ footer { border-radius: 38px 38px 0 0; padding: 40px 28px 28px; margin-top: 40px
           background: radial-gradient(circle at var(--lx,50%) var(--ly,50%),
             rgba(255,255,255,.9) 0%, rgba(255,255,255,.25) 40%, transparent 70%);
           mix-blend-mode: soft-light; transition: opacity .25s; }
+
+.color-item { border-radius: 14px; }
+.faq-item { border-radius: 12px; }
+.lock-tip { border-radius: 14px; }
+.survey-banner { border-radius: 16px; }
+
 .lg-rim { position: absolute; inset: 0; display: block; border-radius: inherit;
          pointer-events: none; z-index: 0;
          box-shadow:

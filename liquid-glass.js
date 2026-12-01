@@ -368,6 +368,8 @@
     el.classList.add('lg-glass');
     const cs = getComputedStyle(el);
     if (cs.position === 'static') el.style.position = 'relative';
+    const br = String(cs.borderRadius || cs.getPropertyValue('border-radius') || '').trim();
+    if (br === '' || br === '0px' || br === '0%') el.style.borderRadius = '18px';
     const lit = document.createElement('span');
     lit.className = 'lg-lit';
     lit.setAttribute('aria-hidden', 'true');
