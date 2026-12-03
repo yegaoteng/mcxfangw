@@ -247,7 +247,7 @@
         xsSet(TOKEN_KEY, res.token);
         afterLogin(res.profile);
         toast($('lgMsg'), '授权登录成功，欢迎 ' + res.profile.user, true);
-        showToast(res.auth_inherit ? '已关联同邮箱账号，积分已保留'
+        showToast(res.auth_inherit ? '已使用原有账号，积分与资料保持不变'
           : '授权登录成功' + (res.auth_new ? '，已自动创建账号' : ''));
         setTimeout(closeLogin, 700);
       });
@@ -417,6 +417,8 @@
   var ADMIN_CONTACTS = [
     'QQ群：在首页底部查看'
   ];
+  var FEEDBACK_TIP = '该功能面向于无QQ用户，如您有QQ请加入:1021430831，进行反馈';
+  var RESET_COOLDOWN = 120;
 
      
   function $(id) { return document.getElementById(id); }
@@ -1432,10 +1434,12 @@
         if (target) target.style.display = '';
         
         if (t.dataset.tab === 'find') {
-          var c = $('findChoose'), u = $('findByUser'), e = $('findByEmail');
-          if (c) c.style.display = '';
-          if (u) u.style.display = 'none';
-          if (e) e.style.display = 'none';
+          setHint('fdUserHint', '', true);
+          var fm = $('fdMsg');
+          if (fm) { fm.textContent = ''; fm.className = 'xmsg'; }
+          var sb = $('fdSendCode');
+          var rest = fdCoolLeft();
+          if (sb && rest > 0) startCoolDown(sb, rest);
         }
       };
     });
@@ -1579,55 +1583,69 @@
 
      
     
-    var ways = $('faWays');
-    if (ways) {
-      ways.innerHTML = '';
-      ADMIN_CONTACTS.forEach(function (c) {
-        var d = document.createElement('div');
-        d.className = 'fa-way';
-        d.textContent = c;
-        ways.appendChild(d);
-      });
+    function fdCoolLeft() {
+      try {
+        var v = parseInt(localStorage.getItem('xfan_reset_cool') || '0', 10);
+        return Math.max(0, Math.ceil((v - Date.now()) / 1000));
+      } catch (err) { return 0; }
     }
-    function findShow(which) {
-      var choose = $('findChoose');
-      var byUser = $('findByUser');
-      var byMail = $('findByEmail');
-      if (choose) choose.style.display = which ? 'none' : '';
-      if (byUser) byUser.style.display = which === 'user' ? '' : 'none';
-      if (byMail) byMail.style.display = which === 'email' ? '' : 'none';
-      var m = $('fdMsg');
-      if (m) { m.textContent = ''; m.className = 'xmsg'; }
+    function fdStartCool(sec) {
+      try { localStorage.setItem('xfan_reset_cool', String(Date.now() + sec * 1000)); } catch (err) {}
+      startCoolDown($('fdSendCode'), sec);
     }
-    var optU = $('optByUser'), optE = $('optByEmail');
-     
-    function pickFind(btn, which) {
-      btn.classList.add('fo-pick');
-      setTimeout(function () {
-        btn.classList.remove('fo-pick');
-        findShow(which);
-        
-        var box = which === 'user' ? $('findByUser') : $('findByEmail');
-        if (box) { box.classList.add('fo-in'); setTimeout(function () { box.classList.remove('fo-in'); }, 300); }
-      }, 160);
+    function fdClearCool() {
+      try { localStorage.removeItem('xfan_reset_cool'); } catch (err) {}
     }
-    if (optU) optU.onclick = function () { pickFind(this, 'user'); };
-    if (optE) optE.onclick = function () { pickFind(this, 'email'); };
-    var bU = $('backFromUser'), bE = $('backFromEmail');
-    if (bU) bU.onclick = function () { findShow(''); };
-    if (bE) bE.onclick = function () { findShow(''); };
-
-     
-    $('fdFindUser').onclick = function () {
+    var fdSend = $('fdSendCode');
+    if (fdSend && fdCoolLeft() > 0) startCoolDown(fdSend, fdCoolLeft());
+    if (fdSend) fdSend.onclick = function () {
       var e = $('fdEmail').value.trim();
-      if (!/^\S+@\S+\.\S+$/.test(e)) return setHint('fdUserHint', '请填写正确邮箱', false);
+      if (!/^\S+@\S+\.\S+$/.test(e)) return setHint('fdUserHint', '请填写正确的注册邮箱', false);
+      var left = fdCoolLeft();
+      if (left > 0) return setHint('fdUserHint', '请 ' + left + ' 秒后再发送', false);
       var btn = this;
       btnLoading(btn, true);
-      setHint('fdUserHint', '查询中…', true);
-      api('find_account', { email: e }, function (j) {
+      setHint('fdUserHint', '正在发送验证码…', true);
+      api('reset_request', { email: e }, function (j) {
         btnLoading(btn, false);
+        if (!j) return setHint('fdUserHint', '服务暂时连不上，请稍后再试', false);
         if (!j.ok) return setHint('fdUserHint', j.message, false);
-        setHint('fdUserHint', '你的用户名是：' + j.user, true);
+        fdStartCool(RESET_COOLDOWN);
+        if (j.duplicate) return setHint('fdUserHint', '验证码已发送，请查收邮箱（120 秒内不要重复发送）', true);
+        if (j.sent) {
+          toast($('fdMsg'), '验证码已发送到 ' + e + '，请查收', true);
+          return setHint('fdUserHint', '验证码 10 分钟内有效', true);
+        }
+        toast($('fdMsg'), '邮件暂时没发出去，本次验证码：' + (j.code || ''), false);
+        setHint('fdUserHint', '收不到邮件时，可先使用上方显示的验证码', true);
+      });
+    };
+    var fdReset = $('fdResetBtn');
+    if (fdReset) fdReset.onclick = function () {
+      var e = $('fdEmail').value.trim();
+      var c = $('fdCode').value.trim();
+      var p = $('fdNewPwd').value;
+      var p2 = $('fdNewPwd2').value;
+      if (!/^\S+@\S+\.\S+$/.test(e)) return toast($('fdMsg'), '请填写正确的注册邮箱', false);
+      if (!/^\d{6}$/.test(c)) return toast($('fdMsg'), '请填写 6 位邮箱验证码', false);
+      if (p.length < 6) return toast($('fdMsg'), '新密码至少 6 位', false);
+      if (p !== p2) return toast($('fdMsg'), '两次输入的新密码不一致', false);
+      var btn = this;
+      btnLoading(btn, true);
+      api('reset_password', { email: e, code: c, newpass: p }, function (j) {
+        btnLoading(btn, false);
+        if (!j) return toast($('fdMsg'), '服务暂时连不上，请稍后再试', false);
+        if (!j.ok) return toast($('fdMsg'), j.message, false);
+        toast($('fdMsg'), '密码已重置，请用新密码登录', true);
+        $('fdCode').value = '';
+        $('fdNewPwd').value = '';
+        $('fdNewPwd2').value = '';
+        setHint('fdUserHint', '', true);
+        fdClearCool();
+        setTimeout(function () {
+          var t = document.querySelector('.xmtab[data-tab="login"]');
+          if (t) t.click();
+        }, 900);
       });
     };
      
@@ -2369,6 +2387,7 @@
     catch (e) { bar.scrollLeft = target; }
   }
   function switchPage(p) {
+    if (p === 'feedback' && isLogin()) showToast(FEEDBACK_TIP);
     Array.prototype.forEach.call(document.querySelectorAll('.nav-tab'), function (t) {
       t.classList.toggle('active', t.dataset.page === p);
     });

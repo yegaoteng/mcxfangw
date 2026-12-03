@@ -241,6 +241,7 @@
     <section style="padding-top:20px;">
       <div class="sec-title">反馈 / 申诉</div>
       <div class="card liquid-glass" id="fbCard">
+        <div class="fb-tip" id="fbTip">该功能面向于无QQ用户，如您有QQ请加入:1021430831，进行反馈</div>
         <div id="fbLockTip" class="lock-tip" style="display:none">
           🔒 当前为<strong>游客模式</strong>，只能浏览首页 / 监控 / 更多。<br>登录后才能提交反馈与申诉。
           <div style="margin-top:12px"><button class="xbtn" id="fbLockLogin">立即登录</button></div>
@@ -399,38 +400,15 @@
       <button class="xbtn" id="rgBtn">注册并登录</button>
     </div>
     <div id="paneFind" style="display:none">
-
-      <div id="findChoose">
-        <button class="find-opt" id="optByUser">
-          <span class="fo-t">通过用户名找回</span>
-          <span class="fo-d">记得用户名，只是密码忘了</span>
-        </button>
-        <button class="find-opt" id="optByEmail">
-          <span class="fo-t">通过邮箱找回</span>
-          <span class="fo-d">用户名也忘了，用绑定邮箱查</span>
-        </button>
+      <input class="xinput" id="fdEmail" placeholder="注册时绑定的邮箱" type="email" autocomplete="email">
+      <div class="find-row">
+        <input class="xinput" id="fdCode" placeholder="6 位邮箱验证码" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+        <button class="xbtn xbtn-sm" id="fdSendCode">发送验证码</button>
       </div>
-
-      <div id="findByUser" style="display:none">
-        <div class="find-back" id="backFromUser">← 返回</div>
-        <div class="find-admin">
-          <div class="fa-t">需要管理员协助</div>
-          <div class="fa-d">
-            通过用户名找回密码需要由管理员手动重置，请通过下方任一方式联系管理员，
-            并提供你的用户名：
-          </div>
-          <div class="fa-ways" id="faWays">
-
-          </div>
-        </div>
-      </div>
-
-      <div id="findByEmail" style="display:none">
-        <div class="find-back" id="backFromEmail">← 返回</div>
-        <input class="xinput" id="fdEmail" placeholder="注册时绑定的邮箱">
-        <button class="xbtn xbtn-sm" id="fdFindUser">用邮箱查用户名</button>
-        <div class="hint" id="fdUserHint"></div>
-      </div>
+      <input class="xinput" id="fdNewPwd" type="password" placeholder="新密码（至少 6 位）" autocomplete="new-password">
+      <input class="xinput" id="fdNewPwd2" type="password" placeholder="再输入一次新密码" autocomplete="new-password">
+      <button class="xbtn" id="fdResetBtn">重置密码并登录</button>
+      <div class="hint" id="fdUserHint"></div>
       <div class="xmsg" id="fdMsg"></div>
     </div>
     <div class="xmsg" id="lgMsg"></div>
