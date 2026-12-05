@@ -2189,7 +2189,7 @@
     catch (e) { bar.scrollLeft = target; }
   }
   function switchPage(p) {
-    if (p === 'feedback' && isLogin()) showToast(FEEDBACK_TIP);
+    if (p === 'feedback') showToast(FEEDBACK_TIP);
     Array.prototype.forEach.call(document.querySelectorAll('.nav-tab'), function (t) {
       t.classList.toggle('active', t.dataset.page === p);
     });
@@ -2221,7 +2221,7 @@
       }
       tab.onclick = function () {
         var p = tab.dataset.page;
-        if ((p === 'feedback' || p === 'me') && !isLogin()) {
+        if (p === 'me' && !isLogin()) {
           openLogin();
           toast($('lgMsg'), '游客模式只能浏览首页 / 监控 / 更多，登录后可用', false);
           return;
