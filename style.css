@@ -629,6 +629,30 @@ border: 1px solid transparent; box-shadow: 0 20px 60px rgba(0,0,0,.45);
 .find-row { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
 .find-row .xinput { flex: 1 1 auto; min-width: 0; margin: 0; }
 .find-row .xbtn { flex: 0 0 auto; white-space: nowrap; }
+ 
+.mod-dl { padding: 26px 28px; }
+.mod-dl-desc { margin: 0 0 20px; font-size: 15px; line-height: 1.95; color: var(--text); }
+.mod-dl-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.mod-dl-btn {
+  flex: 1 1 190px; min-width: 0; display: flex; align-items: center; justify-content: center;
+  padding: 14px 16px; border-radius: 16px; border: 1px solid transparent;
+  background: var(--glass-bg); box-shadow: var(--glass-shadow);
+  color: var(--text); text-decoration: none; font-size: 14.5px; font-weight: 600;
+  line-height: 1.4; text-align: center; cursor: pointer;
+  transition: box-shadow .25s; -webkit-tap-highlight-color: transparent;
+}
+.mod-dl-btn:hover { box-shadow: var(--glass-shadow), 0 6px 18px rgba(0,0,0,.18); }
+html.solid-on .mod-dl-btn {
+  color: var(--solid-btn-text) !important; -webkit-text-fill-color: var(--solid-btn-text) !important;
+  background: var(--solid-btn-bg) !important; border: 1px solid transparent !important;
+  box-shadow: 0 3px 10px rgba(0,0,0,.16);
+}
+html.solid-on .mod-dl-btn:hover { background: var(--solid-btn-hover) !important; }
+@media (max-width: 480px) {
+  .mod-dl { padding: 22px 18px; }
+  .mod-dl-btn { flex: 1 1 100%; }
+}
+
 .fb-mine { margin-top: 22px; border-top: 1px solid var(--glass-border); padding-top: 16px; }
 .fb-mine-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
 .fb-card { padding: 14px; border-radius: 16px; background: rgba(0,0,0,.14); border: 1px solid transparent; margin-bottom: 12px; }
