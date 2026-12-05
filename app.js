@@ -1,261 +1,65 @@
  
-
 (function () {
   'use strict';
 
-   
-
-
-   
-
-
-
-
   var AUTH = {
-    enabled:      true,
-    authorizeUrl: 'https://auth.ffurry.cc.cd/api/oauth/authorize',
-    tokenUrl:     'https://callback.ffurry.cc.cd/api/token',
-    userinfoUrl:  'https://auth.ffurry.cc.cd/api/oauth/userinfo',
-    clientId:     'prism_ohqnsFW29Ras9FaettvUfQ',                 
-    redirectUri:  '',                 
-    scope:        'openid profile email',
-    tokenMethod:  'POST',             
-    tokenBody:    'json',             
-    timeout:      15000
+    enabled:   true,
+    loginUrl:  '/oauth/login',
+    clientId:  'al_02eec4c7d07f41aead9d',
+    scope:     'profile email user'
   };
+  var AUTH_TICKET = 'al_ticket';
+  var AUTH_ERROR  = 'al_error';
 
-  var AUTH_KEY = 'xfan_auth_pending';
-  var AUTH_TTL = 5 * 60 * 1000;      
-
-  function authB64(bytes) {
-    var s = '';
-    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
-    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  }
-  function authRand(n) {
-    var a = new Uint8Array(n);
-    window.crypto.getRandomValues(a);
-    return authB64(a);
-  }
-  function authSha(str) {
-    return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str))
-      .then(function (buf) { return authB64(new Uint8Array(buf)); });
-  }
-  function authRedirect() {
-    return AUTH.redirectUri || (location.origin + location.pathname);
-  }
-  function authSave(o) {
-    try { sessionStorage.setItem(AUTH_KEY, JSON.stringify(o)); } catch (e) {}
-    try { localStorage.setItem(AUTH_KEY, JSON.stringify(o)); } catch (e) {}
-  }
-  function authLoad() {
-    var raw = null;
-    try { raw = sessionStorage.getItem(AUTH_KEY); } catch (e) {}
-    if (!raw) { try { raw = localStorage.getItem(AUTH_KEY); } catch (e) {} }
-    if (!raw) return null;
-    try { return JSON.parse(raw); } catch (e) { return null; }
-  }
-  function authClear() {
-    try { sessionStorage.removeItem(AUTH_KEY); } catch (e) {}
-    try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
-  }
-   
-  function authCleanUrl() {
+  function authCleanQuery() {
     try {
       var u = new URL(location.href);
-      ['code', 'state', 'error', 'error_description', 'session_state', 'iss'].forEach(function (k) {
+      [AUTH_TICKET, AUTH_ERROR, 'code', 'state', 'error', 'error_description'].forEach(function (k) {
         u.searchParams.delete(k);
       });
       history.replaceState(null, '', u.pathname + u.search + u.hash);
     } catch (e) {}
   }
-
-   
-
-  function authPick(j) {
-    var out = { sub: '', name: '', email: '', access_token: '', id_token: '' };
-     
-
-    function read(o, depth) {
-      if (!o || typeof o !== 'object') return;
-      out.sub   = out.sub   || String(o.sub || o.id || o.user_id || '');
-      out.name  = out.name  || String(o.name || o.display_name || o.nickname || o.preferred_username || '');
-      out.email = out.email || String(o.email || o.mail || '');
-      out.access_token = out.access_token || String(o.access_token || o.token || '');
-      out.id_token     = out.id_token     || String(o.id_token || '');
-      if (depth > 2) return;
-       
-
-      ['data', 'user', 'profile', 'result', 'userinfo', 'userInfo', 'user_info',
-       'info', 'tokens', 'claims'].forEach(function (k) {
-        if (o[k] && typeof o[k] === 'object') read(o[k], depth + 1);
-      });
-    }
-    read(j, 0);
-    if (!out.sub && out.id_token) {
-      try {
-        var p = out.id_token.split('.')[1];
-        p = p.replace(/-/g, '+').replace(/_/g, '/');
-        while (p.length % 4) p += '=';
-        var bin = atob(p);
-        var bytes = new Uint8Array(bin.length);
-        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        var claim = JSON.parse(new TextDecoder('utf-8').decode(bytes));
-        read(claim, 0);
-      } catch (e) {}
-    }
-    out.email = String(out.email || '').trim().toLowerCase();
-    return out;
-  }
-  function authFetch(url, opt) {
-    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, AUTH.timeout) : null;
-    if (ctrl) opt.signal = ctrl.signal;
-    return fetch(url, opt).then(function (r) {
-      if (timer) clearTimeout(timer);
-      return r.text().then(function (t) {
-        if (!r.ok) {
-           
-
-          if (/invalid_grant/i.test(t)) {
-            console.warn('[授权] invalid_grant：' + t.slice(0, 200));
-            throw new Error('授权已过期，请重新授权～');
-          }
-          console.warn('[授权] HTTP ' + r.status + ' ' + t.slice(0, 200));
-          throw new Error('授权服务暂时不可用，请稍后再试～');
-        }
-        try { return JSON.parse(t); } catch (e) {
-          console.warn('[授权] 响应不是 JSON：' + t.slice(0, 200));
-          throw new Error('授权服务暂时不可用，请稍后再试～');
-        }
-      });
-    }, function (e) {
-      if (timer) clearTimeout(timer);
-      console.warn('[授权] 请求失败：' + (e && e.message || e));
-      throw new Error(e && e.name === 'AbortError' ? '授权响应有点慢，请再试一次～' : '暂时连不上授权服务，请稍后再试～');
-    });
-  }
-   
-  function authUserInfo(at) {
-    return authFetch(AUTH.userinfoUrl, {
-      method: 'GET',
-      headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + at }
-    }).then(authPick);
-  }
-  function authExchange(code, saved) {
-    var payload = {
-      code: code,
-      code_verifier: saved.v,
-      code_verify: saved.v,          
-      redirect_uri: saved.r,
-      redirect: saved.r,
-      client_id: AUTH.clientId,
-      grant_type: 'authorization_code',
-      state: saved.s
-    };
-    var opt = { method: AUTH.tokenMethod, headers: { 'Accept': 'application/json' } };
-    if (AUTH.tokenMethod === 'GET') {
-      var q = new URLSearchParams(payload).toString();
-      return authFetch(AUTH.tokenUrl + (AUTH.tokenUrl.indexOf('?') > -1 ? '&' : '?') + q, opt);
-    }
-    if (AUTH.tokenBody === 'form') {
-      opt.headers['Content-Type'] = 'application/x-www-form-urlencoded';
-      opt.body = new URLSearchParams(payload).toString();
-    } else {
-      opt.headers['Content-Type'] = 'application/json';
-      opt.body = JSON.stringify(payload);
-    }
-    return authFetch(AUTH.tokenUrl, opt);
-  }
   function authFail(msg) {
-    authClear();
     toast($('lgMsg'), msg, false);
     openLogin();
   }
   function authStart() {
     if (!AUTH.enabled) return;
-    if (!AUTH.clientId) {
-      toast($('lgMsg'), '该登录方式暂未开放，请用账号密码登录～', false);
-      return;
-    }
-    if (!window.crypto || !window.crypto.subtle || !window.crypto.getRandomValues) {
-      toast($('lgMsg'), '当前浏览器暂不支持授权登录，请换个浏览器试试～', false);
-      return;
-    }
     var btn = $('lgAuthBtn');
     if (btn) { btn.disabled = true; btn.textContent = '正在跳转授权…'; }
-    var verifier = authRand(48), state = authRand(24), redirect = authRedirect();
-    authSave({ v: verifier, s: state, r: redirect, t: Date.now() });
-    authSha(verifier).then(function (challenge) {
-      var q = [
-        'response_type=code',
-        'client_id=' + encodeURIComponent(AUTH.clientId),
-        'redirect_uri=' + encodeURIComponent(redirect),
-        'scope=' + encodeURIComponent(AUTH.scope),
-        'state=' + encodeURIComponent(state),
-        'code_challenge=' + encodeURIComponent(challenge),
-        'code_challenge_method=S256'
-      ].join('&');
-      location.href = AUTH.authorizeUrl + '?' + q;
-    }).catch(function (e) {
-      if (btn) { btn.disabled = false; btn.textContent = '使用 Auth Login 授权登录'; }
-      console.warn('[授权] PKCE 生成失败：' + (e && e.message || e));
-      toast($('lgMsg'), '授权登录暂时没准备好，请重试一次～', false);
+    location.href = AUTH.loginUrl;
+  }
+  function authFinish(ticket) {
+    openLogin();
+    toast($('lgMsg'), '正在完成授权登录…', true);
+    api('auth_login', { ticket: ticket }, function (res) {
+      if (!res || !res.ok) {
+        console.warn('[授权] 后端返回：' + ((res && res.message) || '无响应'));
+        authFail('授权登录没完成，请再试一次～');
+        return;
+      }
+      xsSet(TOKEN_KEY, res.token);
+      afterLogin(res.profile);
+      toast($('lgMsg'), '授权登录成功，欢迎 ' + res.profile.user, true);
+      showToast(res.auth_inherit ? '已使用原有账号，积分与资料保持不变'
+        : '授权登录成功' + (res.auth_new ? '，已自动创建账号' : ''));
+      setTimeout(closeLogin, 700);
     });
   }
   function authCallback() {
-    var qs;
-    try { qs = new URLSearchParams(location.search); } catch (e) { return; }
-    var code = qs.get('code'), state = qs.get('state'), err = qs.get('error');
-    if (!code && !err) return;
-    authCleanUrl();
+    var q;
+    try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    var ticket = q.get(AUTH_TICKET);
+    var err = q.get(AUTH_ERROR);
+    if (!ticket && !err) return;
+    authCleanQuery();
     if (err) {
-      console.warn('[授权] 授权未完成：' + (qs.get('error_description') || err));
+      console.warn('[授权] 授权未完成：' + err);
       authFail('授权没完成，请再试一次～');
       return;
     }
-    var saved = authLoad();
-    if (!saved || !saved.v || !state || state !== saved.s) {
-      authFail('授权已过期，请重新授权～');
-      return;
-    }
-    if (Date.now() - (saved.t || 0) > AUTH_TTL) {
-      authFail('授权时间有点久，请重新授权～');
-      return;
-    }
-    authClear();
-    openLogin();
-    toast($('lgMsg'), '正在完成授权登录…', true);
-    authExchange(code, saved).then(function (j) {
-      var u = authPick(j);
-      if (!u.sub && u.access_token) return authUserInfo(u.access_token).then(function (x) {
-        x.access_token = x.access_token || u.access_token;
-        return x;
-      });
-      return u;
-    }).then(function (u) {
-      if (!u.sub) throw new Error('授权信息不完整，请重新授权～');
-      api('auth_login', {
-        sub: u.sub, name: u.name, email: u.email,
-        access_token: u.access_token || ''
-      }, function (res) {
-        if (!res || !res.ok) {
-          console.warn('[授权] 后端返回：' + ((res && res.message) || '无响应'));
-          authFail('授权登录没完成，请再试一次～');
-          return;
-        }
-        xsSet(TOKEN_KEY, res.token);
-        afterLogin(res.profile);
-        toast($('lgMsg'), '授权登录成功，欢迎 ' + res.profile.user, true);
-        showToast(res.auth_inherit ? '已使用原有账号，积分与资料保持不变'
-          : '授权登录成功' + (res.auth_new ? '，已自动创建账号' : ''));
-        setTimeout(closeLogin, 700);
-      });
-    }).catch(function (e) {
-      console.warn('[授权] 登录失败：' + (e && e.message || e));
-      authFail(/授权|重新授权|重试|再试/.test(String(e && e.message || ''))
-        ? String(e.message) : '授权登录没完成，请再试一次～');
-    });
+    authFinish(ticket);
   }
   function initAuthLogin() {
     var btn = $('lgAuthBtn');
@@ -264,11 +68,9 @@
       btn.onclick = authStart;
     }
     if (!AUTH.enabled) return;
-    authCallback();       
+    authCallback();
   }
 
-
-  
   var API_LIST = [
     { url: 'https://xiaof.hyperphp.com/php/api.php', name: '直连接口', tag: '源站' },
      
@@ -2538,7 +2340,18 @@
       }
       if ($('meAuthTip')) $('meAuthTip').style.display = isAuth ? '' : 'none';
       $('mePoints').textContent = p.points || 0;
-      if ($('meAvatar')) $('meAvatar').textContent = (p.user || '?').slice(0, 1).toUpperCase();
+      if ($('meAvatar')) {
+        var av = $('meAvatar');
+        if (p.avatar) {
+          av.textContent = '';
+          av.style.backgroundImage = 'url("' + String(p.avatar).replace(/["'\\]/g, '') + '")';
+          av.style.backgroundSize = 'cover';
+          av.style.backgroundPosition = 'center';
+        } else {
+          av.style.backgroundImage = '';
+          av.textContent = (p.user || '?').slice(0, 1).toUpperCase();
+        }
+      }
 
       
       var hasMail = !!(p.email && p.email !== '');

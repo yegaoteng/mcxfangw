@@ -1,7 +1,6 @@
 const AUTH_ORIGIN = 'https://auth.ffurry.cc.cd';
 const SITE_ORIGIN = 'https://mc.xfan.l.cd';
 const CLIENT_ID = 'al_02eec4c7d07f41aead9d';
-const TTL = 300;
 
 function b64u(x) {
   const u = x instanceof Uint8Array ? x : new Uint8Array(x);
@@ -9,7 +8,6 @@ function b64u(x) {
   for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]);
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
-
 function unb64u(s) {
   let t = String(s).replace(/-/g, '+').replace(/_/g, '/');
   while (t.length % 4) t += '=';
@@ -18,14 +16,12 @@ function unb64u(s) {
   for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   return u;
 }
-
 function timingEq(a, b) {
   if (a.length !== b.length) return false;
   let d = 0;
   for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
-
 async function sign(secret, payload) {
   const key = await crypto.subtle.importKey(
     'raw', new TextEncoder().encode(secret),
@@ -34,7 +30,6 @@ async function sign(secret, payload) {
   const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
   return b64u(sig);
 }
-
 function cookie(req, name) {
   const raw = req.headers.get('cookie') || '';
   const parts = raw.split(';');
@@ -47,11 +42,13 @@ function cookie(req, name) {
   }
   return '';
 }
-
 function nonce() {
   const a = new Uint8Array(16);
   crypto.getRandomValues(a);
   return b64u(a);
+}
+function ticketSecret(env) {
+  return env.TICKET_SECRET || env.CLIENT_SECRET || '';
 }
 
 export async function onRequestGet({ request, env }) {
@@ -59,7 +56,8 @@ export async function onRequestGet({ request, env }) {
   const site = env.SITE_ORIGIN || SITE_ORIGIN;
   const origin = env.AUTH_ORIGIN || AUTH_ORIGIN;
   const cid = env.CLIENT_ID || CLIENT_ID;
-  const secret = env.CLIENT_SECRET || '';
+  const base = env.OAUTH_BASE || '/oauth';
+  const tsec = ticketSecret(env);
   const clearCookie = 'al_oauth=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
   const fail = function (code) {
     return new Response(null, {
@@ -73,7 +71,7 @@ export async function onRequestGet({ request, env }) {
   };
 
   if (url.searchParams.get('error')) return fail(url.searchParams.get('error'));
-  if (!secret) return fail('server_config');
+  if (!env.CLIENT_SECRET || !tsec) return fail('server_config');
   const code = url.searchParams.get('code');
   const state = url.searchParams.get('state');
   if (!code || !state) return fail('missing_code');
@@ -82,23 +80,28 @@ export async function onRequestGet({ request, env }) {
   if (st.length !== 2) return fail('state_mismatch');
   let payload = '';
   try { payload = new TextDecoder().decode(unb64u(st[0])); } catch (e) { return fail('state_mismatch'); }
-  if (!timingEq(await sign(secret, payload), st[1])) return fail('state_mismatch');
+  if (!timingEq(await sign(tsec, payload), st[1])) return fail('state_mismatch');
   let s = null;
   try { s = JSON.parse(payload); } catch (e) { return fail('state_mismatch'); }
   if (!s || !s.exp || !s.n || (Number(s.exp) < Math.floor(Date.now() / 1000))) return fail('expired');
+
   const ck = cookie(request, 'al_oauth');
-  if (!ck || !timingEq(ck, s.n)) return fail('state_mismatch');
+  const ckParts = ck.split('.');
+  if (!ckParts[0] || !timingEq(ckParts[0], s.n)) return fail('state_mismatch');
+  const verifier = ckParts[1] || '';
+  if (s.pkce && !verifier) return fail('state_mismatch');
 
   const body = new URLSearchParams({
     grant_type: 'authorization_code',
     code: code,
     client_id: cid,
-    client_secret: secret,
+    client_secret: env.CLIENT_SECRET,
     redirect_uri: site + '/oauth/callback'
   });
+  if (s.pkce) body.set('code_verifier', verifier);
   let tokens = null;
   try {
-    const r = await fetch(origin + '/oauth/token', {
+    const r = await fetch(origin + base + '/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
       body: body.toString()
@@ -118,7 +121,7 @@ export async function onRequestGet({ request, env }) {
 
   let me = null;
   try {
-    const r = await fetch(origin + '/oauth/userinfo', {
+    const r = await fetch(origin + base + '/userinfo', {
       headers: { Authorization: 'Bearer ' + at, 'Accept': 'application/json' }
     });
     const t = await r.text();
@@ -140,10 +143,10 @@ export async function onRequestGet({ request, env }) {
     email: String(u.email || ''),
     avatar: String(u.avatar || ''),
     ev: u.email_verified ? 1 : 0,
-    exp: Math.floor(Date.now() / 1000) + TTL,
+    exp: Math.floor(Date.now() / 1000) + 300,
     n: nonce()
   });
-  const ticket = b64u(new TextEncoder().encode(ticketPayload)) + '.' + await sign(secret, ticketPayload);
+  const ticket = b64u(new TextEncoder().encode(ticketPayload)) + '.' + await sign(tsec, ticketPayload);
   return new Response(null, {
     status: 302,
     headers: {
