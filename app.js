@@ -502,7 +502,7 @@
    
   function callBase(base, data, cb, opts) {
     opts = opts || {};
-    var list = opts.order || channelOrder();
+    var list = opts.single ? [channelOrder()[0]] : (opts.order || channelOrder());
     var to = opts.timeout || 0;
     var isWrite = !!opts.write;
     var i = 0, lastFail = null;
@@ -597,6 +597,7 @@
     sign: 1, music_apply: 1, rename: 1, reset_request: 1, reset_password: 1,
     set_theme: 1, logout: 1, survey_submit: 1, auth_login: 1
   };
+  var STRICT_WRITE = { feedback_add: 1 };
   var flying = {};
   function api(action, data, cb) {
     data = data || {};
@@ -621,12 +622,17 @@
     }
 
      
+    var strict = !!STRICT_WRITE[action];
     var list = [];
     var seen = {};
     function push(u) { if (!u || seen[u]) return; seen[u] = 1; list.push(u); }
-    push(xsGet(API_OK_KEY, ''));
-    push(API_BASE);
-    API_CANDIDATES.forEach(push);
+    if (strict) {
+      push(xsGet(API_OK_KEY, '') || API_BASE);
+    } else {
+      push(xsGet(API_OK_KEY, ''));
+      push(API_BASE);
+      API_CANDIDATES.forEach(push);
+    }
 
      
 
@@ -637,6 +643,11 @@
     var legacyHit = false;    
     (function next() {
       if (idx >= list.length) {
+        if (strict) {
+          cb({ ok: false, __maybeDone: true,
+               message: '请求已发出但没等到回应，可能已经提交，请刷新确认，不要重复点击。' });
+          return;
+        }
          
         if (legacyHit) {
           console.warn('[接口] 所有入口均为旧版，不认识 ' + action);
@@ -688,6 +699,12 @@
           return;
         }
          
+        if (strict) {
+          console.warn('[接口] ' + action + ' 不做任何重试，避免重复提交');
+          cb({ ok: false, __maybeDone: true,
+               message: '请求已发出但没等到回应，可能已经提交，请刷新确认，不要重复点击。' });
+          return;
+        }
         if (WRITE_ACTIONS[action] && j && j.__timeout) {
           console.warn('[接口] ' + action + ' 是写操作且已超时，不再换地址重试（避免重复执行）');
           cb({ ok: false, __maybeDone: true,
@@ -696,7 +713,7 @@
         }
         console.warn('[接口] 该地址不可用：' + base + (j && j.message ? '（' + j.message + '）' : ''));
         next();
-      }, { write: !!WRITE_ACTIONS[action] });
+      }, { write: !!WRITE_ACTIONS[action], single: strict });
     })();
   }
 
@@ -2303,17 +2320,28 @@
     if (c && cnt) c.oninput = function () { cnt.textContent = c.value.length + ' / 5000'; };
     $('fbSubmit').onclick = function () {
       if (!isLogin()) { openLogin(); return; }
+      var btn = this;
+      if (btn.disabled) return;
       var content = c.value.trim();
       if (!content) return toast($('fbMsg'), '请填写反馈正文', false);
+      var reqId = 'fb' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      var oldTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '提交中…';
       toast($('fbMsg'), '提交中…', true);
       var fd = $('fbDate');
       api('feedback_add', {
+        req_id: reqId,
         type: $('fbType').value,
         event_date: fd ? fd.value : '',
         content: content
       }, function (j) {
-        if (!j.ok) return toast($('fbMsg'), j.message, false);
-        toast($('fbMsg'), '提交成功，感谢你的反馈！', true);
+        btn.disabled = false;
+        btn.textContent = oldTxt;
+        if (!j || !j.ok) {
+          return toast($('fbMsg'), (j && j.message) || '提交失败，请稍后再试～', false);
+        }
+        toast($('fbMsg'), j.duplicate ? '这条反馈已经提交过了，请勿重复提交' : '提交成功，感谢你的反馈！', true);
         c.value = ''; cnt.textContent = '0 / 5000';
         if (fd) fd.value = '';
         refreshFeedback();
