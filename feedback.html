@@ -423,12 +423,41 @@ $('submitBtn').onclick = function () {
   
   var full = content + (email ? '\n（联系邮箱：' + email + '）' : '');
   var reqId = 'fb' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-  api('feedback_add', { req_id: reqId, type: type, event_date: eventDate, content: full }, function (data) {
+  function done(dup) {
     btnLoading(btn, false);
-    if (!data.ok) return toast($('msg'), data.message || '提交失败，请稍后重试', false);
-    okMsg($('msg'), data.duplicate ? '这条反馈已经提交过了，请勿重复提交' : '反馈已提交，感谢你的反馈！');
+    okMsg($('msg'), dup ? '这条反馈已经提交过了，请勿重复提交' : '反馈已提交，感谢你的反馈！');
     contentEl.value = ''; charCount.textContent = '0 / 5000'; $('email').value = ''; $('eventDate').value = '';
     loadMine();
+  }
+  function verify() {
+    var tries = 0;
+    function attempt() {
+      api('feedback_mine', {}, function (j) {
+        var hit = false;
+        if (j && j.ok && Array.isArray(j.list)) {
+          hit = j.list.some(function (r) {
+            return String(r.content || '') === full && String(r.type || '') === type &&
+                   String(r.event_date || '') === (eventDate || '');
+          });
+        }
+        if (hit) { done(true); return; }
+        tries++;
+        if (tries < 3) { setTimeout(attempt, 900); return; }
+        btnLoading(btn, false);
+        toast($('msg'), '暂时没确认到提交结果，请到「我的反馈」看看，先别重复提交～', false);
+      });
+    }
+    attempt();
+  }
+  api('feedback_add', { req_id: reqId, type: type, event_date: eventDate, content: full }, function (data) {
+    if (data && data.ok) { done(!!data.duplicate); return; }
+    if (!data || data.__fail || data.__maybeDone || data.__timeout) {
+      toast($('msg'), '正在确认提交结果…', true);
+      verify();
+      return;
+    }
+    btnLoading(btn, false);
+    toast($('msg'), (data && data.message) || '提交失败，请稍后重试', false);
   });
 };
  

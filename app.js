@@ -2326,25 +2326,58 @@
       if (!content) return toast($('fbMsg'), '请填写反馈正文', false);
       var reqId = 'fb' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
       var oldTxt = btn.textContent;
+      var fd = $('fbDate');
+      var type = $('fbType').value;
+      var eventDate = fd ? fd.value : '';
       btn.disabled = true;
       btn.textContent = '提交中…';
       toast($('fbMsg'), '提交中…', true);
-      var fd = $('fbDate');
-      api('feedback_add', {
-        req_id: reqId,
-        type: $('fbType').value,
-        event_date: fd ? fd.value : '',
-        content: content
-      }, function (j) {
+
+      function succeed(dup) {
         btn.disabled = false;
         btn.textContent = oldTxt;
-        if (!j || !j.ok) {
-          return toast($('fbMsg'), (j && j.message) || '提交失败，请稍后再试～', false);
-        }
-        toast($('fbMsg'), j.duplicate ? '这条反馈已经提交过了，请勿重复提交' : '提交成功，感谢你的反馈！', true);
+        toast($('fbMsg'), dup ? '这条反馈已经提交过了，请勿重复提交' : '提交成功，感谢你的反馈！', true);
         c.value = ''; cnt.textContent = '0 / 5000';
         if (fd) fd.value = '';
         refreshFeedback();
+      }
+      function verify() {
+        var tries = 0;
+        function attempt() {
+          api('feedback_mine', {}, function (j) {
+            var hit = false;
+            if (j && j.ok && Array.isArray(j.list)) {
+              hit = j.list.some(function (r) {
+                return String(r.content || '') === content &&
+                       String(r.type || '') === type &&
+                       String(r.event_date || '') === (eventDate || '');
+              });
+            }
+            if (hit) { succeed(true); return; }
+            tries++;
+            if (tries < 3) { setTimeout(attempt, 900); return; }
+            btn.disabled = false;
+            btn.textContent = oldTxt;
+            toast($('fbMsg'), '暂时没确认到提交结果，请到「我的反馈」看看，先别重复提交～', false);
+          });
+        }
+        attempt();
+      }
+      api('feedback_add', {
+        req_id: reqId,
+        type: type,
+        event_date: eventDate,
+        content: content
+      }, function (j) {
+        if (j && j.ok) { succeed(!!j.duplicate); return; }
+        if (!j || j.__fail || j.__maybeDone || j.__timeout) {
+          toast($('fbMsg'), '正在确认提交结果…', true);
+          verify();
+          return;
+        }
+        btn.disabled = false;
+        btn.textContent = oldTxt;
+        toast($('fbMsg'), (j && j.message) || '提交失败，请稍后再试～', false);
       });
     };
     var lb = $('fbLockLogin');
