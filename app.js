@@ -1,4 +1,5 @@
  
+/* 配置 */
 (function () {
   'use strict';
 
@@ -61,6 +62,7 @@
     }
     authFinish(ticket);
   }
+/* 账号与授权 */
   function initAuthLogin() {
     var btn = $('lgAuthBtn');
     if (btn) {
@@ -71,6 +73,7 @@
     authCallback();
   }
 
+/* 接口入口 */
   var API_LIST = [
     { url: 'https://xiaof.hyperphp.com/php/api.php', name: '直连接口', tag: '源站' },
      
@@ -174,11 +177,12 @@
   
    
   var MORE_LINKS = [
-    { name: '匿名投票',   url: 'https://tp.ffurry.cc.cd' }
+    { name: '匿名投票',   url: 'https://xiaof.hyperphp.com/t/' }
   ];
 
    
 
+/* 主题与外观 */
   var THEMES = [
     { id: 'default', name: '默认', desc: '纯色背景', css: '', colors: ['#12bfa0', '#0a7f6c', '#05463c'] },
     { id: 'gold',    name: '金红华章', desc: '金色耐看', css: 'theme-gold.css',
@@ -599,6 +603,7 @@
   };
   var STRICT_WRITE = { feedback_add: 1 };
   var flying = {};
+/* 接口层 */
   function api(action, data, cb) {
     data = data || {};
     data.action = action;
@@ -865,6 +870,7 @@
   }
 
    
+/* 启动任务 */
   window.__xfanBootTasks = function (onAllDone) {
     var STEP_TIMEOUT = 3000;   
     var tasks = [
@@ -1883,6 +1889,7 @@
   var MARQUEE_RESUME_MS = 3000;   
   var mqRaf = 0, mqPaused = false, mqList = [], mqIdx = 0, mqPrevOverflow = '';
 
+/* 展示图 */
   function renderShowcase() {
     var box = $('showcase'), top = $('trackTop'), bot = $('trackBottom');
     if (!box || !top || !bot) return;
@@ -2315,6 +2322,7 @@
     if (!isLogin()) return;
     api('feedback_mine', {}, function (j) { renderFbList('fbMineList', j.ok ? j.list : []); });
   }
+/* 反馈 */
   function initFeedback() {
     var c = $('fbContent'), cnt = $('fbCount');
     if (c && cnt) c.oninput = function () { cnt.textContent = c.value.length + ' / 5000'; };
@@ -2593,6 +2601,7 @@
      
   window.addEventListener('resize', function () { if (!isLogin()) setLoginLabel(''); });
 
+/* 启动 */
   function boot() {
     
     ensureApi(function (ok, base) {

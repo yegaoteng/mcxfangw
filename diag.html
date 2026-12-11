@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>接口诊断 · 小云服务器</title>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;padding:16px 14px 60px;background:linear-gradient(160deg,#0f2027,#203a43,#2c5364);
+  min-height:100vh;color:#e8f5ee;font:14px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+h1{font-size:19px;margin:0 0 4px}
+.sub{font-size:12px;color:#9fc3ae;margin-bottom:16px}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);
+  border-radius:16px;padding:14px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:14.5px;color:#a8f0c6}
+.btn{padding:10px 16px;border:0;border-radius:12px;background:#5fd68f;color:#0d1f17;
+  font-size:14px;font-weight:700;cursor:pointer}
+.btn.gray{background:rgba(255,255,255,.14);color:#dff0e6;font-weight:600}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input{flex:1;min-width:150px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(0,0,0,.25);color:#fff;font-size:16px;font-family:inherit}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;
+  border-bottom:1px dashed rgba(255,255,255,.1);font-size:13px;word-break:break-all}
+.kv:last-child{border-bottom:none}
+.kv b{color:#9fc3ae;font-weight:500;flex:0 0 100px}
+.kv span{flex:1;text-align:right}
+pre{white-space:pre-wrap;word-break:break-all;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14);
+  border-radius:10px;padding:10px;margin:8px 0 0;font-size:11.5px;line-height:1.65;max-height:260px;overflow:auto}
+.ok{color:#7ee2a8}.bad{color:#ff9b96}.warn{color:#ffd48a}.dim{color:#8fb3a0}
+.res{padding:7px 10px;border-radius:10px; border-bottom:1px dashed rgba(255,255,255,.1);font-size:12.5px;line-height:1.6}
+.res:last-child{border-bottom:none}
+.res .t{font-weight:600}
+.hintbox{background:rgba(95,214,143,.12);border:1px solid rgba(95,214,143,.35);border-radius:12px;
+  padding:12px;font-size:13px;line-height:1.8;margin-top:12px}
+.hintbox.bad{background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.35)}
+</style>
+</head>
+<body>
+<h1>接口诊断</h1>
+<div class="sub">打开即自动测试全部接口（POST → GET → JSONP → iframe），逐个列出成功或失败原因</div>
+<div class="sub">看不懂也没关系，跑完把本页截图发给管理员就好～</div>
+
+<div class="row">
+  <button class="btn" id="runBtn">开始诊断</button>
+  <button class="btn gray" id="copyBtn">复制结果</button>
+  <button class="btn gray" id="loginBtn">登录实测</button>
+</div>
+
+<div class="card"><h3>① 运行环境</h3><div id="envBox"><span class="dim">待运行…</span></div></div>
+<div class="card"><h3>② 浏览器跨域能力（对照组）</h3><div id="ctrlBox"><span class="dim">待运行…</span></div></div>
+<div class="card"><h3>③ 接口连通性</h3><div id="apiBox"><span class="dim">待运行…</span></div></div>
+<div class="card"><h3>④ 服务端视角（action=diag）</h3><div id="srvBox"><span class="dim">待运行…</span></div></div>
+<div class="card">
+  <h3>⑤ 登录实测</h3>
+  <div class="dim" style="font-size:12.5px;margin-bottom:10px">
+    用来区分「连不上」和「连上了但账号密码不对」——两者表现完全不同
+  </div>
+  <div class="row" style="margin-bottom:8px">
+    <input id="dUser" placeholder="用户名" autocomplete="username">
+    <input id="dPass" type="password" placeholder="密码" autocomplete="current-password">
+  </div>
+  <div id="loginBox"><span class="dim">填上方账号后点「登录实测」</span></div>
+</div>
+
+<div id="conclusion"></div>
+
+<script>
+ 
+var API_LIST = [
+  'https://xfan-api.ffurry.cc.cd/',
+  'https://xfan-api.xfan.ccwu.cc/',
+  'https://ffurry.hyperphp.com/php/api.php',
+  'https://xiaof.hyperphp.com/php/api.php',
+];
+ 
+
+
+var CONTROL_URL = 'https://api.mcstatus.io/v2/status/java/xfan.l.cd';
+
+var LOG = [];
+function log(s) { LOG.push(s); console.log(s); }
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function kv(k, v, cls) {
+  return '<div class="kv"><b>' + esc(k) + '</b><span class="' + (cls || '') + '">' + esc(v) + '</span></div>';
+}
+function res(t, detail, cls) {
+  return '<div class="res"><span class="t ' + (cls || '') + '">' + esc(t) + '</span>' +
+         (detail ? '<div class="dim">' + esc(detail) + '</div>' : '') + '</div>';
+}
+
+ 
+var API_EXPECT = '2026.10.09-d';   
+
+function runEnv() {
+  var ua = navigator.userAgent;
+  var isWx = /MicroMessenger/i.test(ua), isQQ = /\bQQ\//i.test(ua);
+  var h = '';
+  h += kv('页面地址', location.href.split('?')[0]);
+  h += kv('页面协议', location.protocol);
+  h += kv('页面源 Origin', location.origin);
+  h += kv('是否 HTTPS', location.protocol === 'https:' ? '是' : '否（混合内容会被拦）',
+          location.protocol === 'https:' ? 'ok' : 'warn');
+  h += kv('浏览器在线', navigator.onLine === false ? '否（离线！）' : '是',
+          navigator.onLine === false ? 'bad' : 'ok');
+  h += kv('内置浏览器', isWx ? '微信' : (isQQ ? 'QQ' : '否'), (isWx || isQQ) ? 'warn' : 'ok');
+  h += kv('支持 fetch', typeof fetch === 'function' ? '是' : '否', typeof fetch === 'function' ? 'ok' : 'bad');
+  var ls = true;
+  try { localStorage.setItem('_d', '1'); localStorage.removeItem('_d'); } catch (e) { ls = false; }
+  h += kv('本地存储', ls ? '可用' : '不可用（无痕模式）', ls ? 'ok' : 'warn');
+  h += kv('User-Agent', ua.slice(0, 90));
+  $('envBox').innerHTML = h;
+  log('[环境] ' + location.origin + ' | HTTPS=' + (location.protocol === 'https:') +
+      ' | 在线=' + (navigator.onLine !== false) + ' | 微信=' + isWx + ' | fetch=' + (typeof fetch === 'function'));
+}
+
+ 
+function runControl() {
+  $('ctrlBox').innerHTML = '<span class="dim">测试中…</span>';
+  var t0 = Date.now();
+  fetch(CONTROL_URL, { method: 'GET', headers: { 'Accept': 'application/json' } })
+    .then(function (r) { return r.text().then(function (t) { return { s: r.status, t: t }; }); })
+    .then(function (o) {
+      var ms = Date.now() - t0;
+      var ok = o.s >= 200 && o.s < 300;
+      $('ctrlBox').innerHTML =
+        kv('对照地址', CONTROL_URL) +
+        kv('结果', ok ? '成功（HTTP ' + o.s + '，' + ms + 'ms）' : 'HTTP ' + o.s + '（' + ms + 'ms）', ok ? 'ok' : 'bad') +
+        res(ok ? '✅ 浏览器跨域能力正常' : '⚠️ 对照组也没通',
+            ok ? '说明这台设备能正常跨域，问题在你自己的接口（多半是 api.php 没给跨域头或不是新文件）'
+               : '说明这台设备/浏览器把跨域请求掐了，换浏览器或用系统浏览器试试');
+      log('[对照] HTTP ' + o.s + ' ' + ms + 'ms → ' + (ok ? '成功' : '失败'));
+    })
+    .catch(function (e) {
+      var ms = Date.now() - t0;
+      $('ctrlBox').innerHTML =
+        kv('对照地址', CONTROL_URL) +
+        kv('结果', '请求被拒绝（' + ms + 'ms）', 'bad') +
+        res('⚠️ 对照组也没通', '连第三方接口都跨域失败，说明是这台设备/浏览器/网络的问题，不是你服务器的锅');
+      log('[对照] 失败 ' + ms + 'ms → ' + (e && e.message ? e.message : e));
+    });
+}
+
+ 
+function chFetchGet(base, qs, cb, to) {
+  var done = false;
+  var ac = typeof AbortController === 'function' ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ac) { try { ac.abort(); } catch (e) {} } fin(null, 0, '超时'); }, to);
+  function fin(j, status, note, raw) {
+    if (done) return; done = true; clearTimeout(timer);
+    cb({ j: j, status: status, note: note || '', raw: raw || '' });
+  }
+  fetch(base + (base.indexOf('?') > -1 ? '&' : '?') + qs, ac ? { signal: ac.signal } : {})
+    .then(function (r) {
+      return r.text().then(function (t) {
+        var j = null; try { j = JSON.parse(t); } catch (e) {}
+        if (j && typeof j === 'object') fin(j, r.status, 'HTTP ' + r.status, t.slice(0, 160));
+        else fin(null, r.status, 'HTTP ' + r.status + ' 但内容不是 JSON', t.slice(0, 160));
+      });
+    })
+    .catch(function (e) { fin(null, 0, 'fetch 被拒绝（多半无跨域头）', String(e && e.message ? e.message : e)); });
+}
+function chXhrGet(base, qs, cb, to) {
+  try {
+    var x = new XMLHttpRequest();
+    var done = false;
+    x.open('GET', base + (base.indexOf('?') > -1 ? '&' : '?') + qs, true);
+    x.timeout = to;
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4 || done) return; done = true;
+      var j = null; try { j = JSON.parse(x.responseText); } catch (e) {}
+      cb({ j: j && typeof j === 'object' ? j : null, status: x.status,
+           note: 'HTTP ' + x.status, raw: String(x.responseText || '').slice(0, 160) });
+    };
+    x.ontimeout = function () { if (!done) { done = true; cb({ j: null, status: 0, note: '超时', raw: '' }); } };
+    x.onerror = function () { if (!done) { done = true; cb({ j: null, status: 0, note: 'XHR 错误（无跨域头）', raw: '' }); } };
+    x.send();
+  } catch (e) { cb({ j: null, status: 0, note: '无法发起请求', raw: '' }); }
+}
+function chJsonp(base, qs, cb, to) {
+  var seq = Math.floor(Math.random() * 1e6);
+  var name = 'dg_cb_' + seq;
+  var s = document.createElement('script');
+  var done = false;
+  function fin(o) { if (done) return; done = true; clearTimeout(timer); cleanup(); cb(o); }
+  function cleanup() {
+    try { delete window[name]; } catch (e) { window[name] = undefined; }
+    if (s.parentNode) s.parentNode.removeChild(s);
+  }
+  var timer = setTimeout(function () { fin({ j: null, status: 0, note: 'JSONP 超时', raw: '' }); }, to);
+  window[name] = function (j) { fin({ j: j, status: 200, note: 'JSONP 成功', raw: '' }); };
+  s.onerror = function () { fin({ j: null, status: 0, note: 'JSONP 脚本加载失败（可能被 ORB 拦截或地址不可达）', raw: '' }); };
+  s.src = base + (base.indexOf('?') > -1 ? '&' : '?') + qs + '&callback=' + name;
+  document.body.appendChild(s);
+}
+function chIframe(base, qs, cb, to) {
+  var name = 'dg_if_' + Math.floor(Math.random() * 1e6);
+  var frame = null, timer = null, done = false;
+  function fin(o) { if (done) return; done = true; clearTimeout(timer); window.removeEventListener('message', onMsg);
+    try { if (frame && frame.parentNode) frame.parentNode.removeChild(frame); } catch (e) {} cb(o); }
+  function onMsg(e) {
+    if (!frame || e.source !== frame.contentWindow) return;
+    fin({ j: e.data && typeof e.data === 'object' ? e.data : null, status: 200,
+          note: 'iframe 收到数据', raw: JSON.stringify(e.data).slice(0, 160) });
+  }
+  try {
+    frame = document.createElement('iframe');
+    frame.name = name;
+    frame.style.cssText = 'position:absolute;width:0;height:0;border:0;left:-9999px';
+    document.body.appendChild(frame);
+    window.addEventListener('message', onMsg);
+    timer = setTimeout(function () { fin({ j: null, status: 0, note: 'iframe 超时（服务端可能不支持 transport=iframe）', raw: '' }); }, to);
+    var form = document.createElement('form');
+    form.method = 'POST'; form.action = base; form.target = name; form.style.display = 'none';
+    var pairs = qs.split('&');
+    ['transport=iframe'].concat(pairs).forEach(function (p) {
+      var i = p.indexOf('=');
+      var inp = document.createElement('input');
+      inp.type = 'hidden';
+      inp.name = decodeURIComponent(i > -1 ? p.slice(0, i) : p);
+      inp.value = decodeURIComponent(i > -1 ? p.slice(i + 1) : '');
+      form.appendChild(inp);
+    });
+    document.body.appendChild(form);
+    form.submit();
+  } catch (e) { fin({ j: null, status: 0, note: 'iframe 无法创建', raw: '' }); }
+}
+
+ 
+
+
+function chCss(base, qs, cb, to) {
+  var id = 'dg-css-probe';
+  var host = null, link = null, timer = null, done = false;
+  function fin(o) {
+    if (done) return; done = true; clearTimeout(timer);
+    try { if (link && link.parentNode) link.parentNode.removeChild(link); } catch (e) {}
+    try { if (host && host.parentNode) host.parentNode.removeChild(host); } catch (e) {}
+    cb(o);
+  }
+  try {
+    host = document.createElement('div');
+    host.id = id;
+    host.style.cssText = 'position:absolute;width:0;height:0;left:-9999px;top:-9999px';
+    document.body.appendChild(host);
+    link = document.createElement('link');
+    link.rel = 'stylesheet';
+    timer = setTimeout(function () { fin({ j: null, status: 0, note: 'CSS 通道超时', raw: '' }); }, to);
+    link.onload = function () {
+      setTimeout(function () {
+        var raw = '';
+        try { raw = getComputedStyle(host).getPropertyValue('--xfan-data'); } catch (e) {}
+        raw = String(raw || '').trim().replace(/^["\']|["\']$/g, '');
+        if (!raw) { fin({ j: null, status: 0, note: 'CSS 已加载但没有 --xfan-data（api.php 可能不是最新版）', raw: '' }); return; }
+        var txt = '';
+        try {
+          var bin = atob(raw);
+          if (typeof TextDecoder === 'function') {
+            var by = new Uint8Array(bin.length);
+            for (var bi = 0; bi < bin.length; bi++) by[bi] = bin.charCodeAt(bi);
+            txt = new TextDecoder('utf-8').decode(by);
+          } else { txt = decodeURIComponent(escape(bin)); }
+        } catch (e) { txt = ''; }
+        var j = null; try { j = JSON.parse(txt); } catch (e) {}
+        fin(j ? { j: j, status: 200, note: 'CSS 通道成功', raw: txt.slice(0, 160) }
+              : { j: null, status: 0, note: 'CSS 数据解析失败', raw: raw.slice(0, 60) });
+      }, 0);
+    };
+    link.onerror = function () { fin({ j: null, status: 0, note: 'CSS 加载失败（地址不可达）', raw: '' }); };
+    link.href = base + (base.indexOf('?') > -1 ? '&' : '?') + qs + '&transport=css';
+    document.head.appendChild(link);
+  } catch (e) { fin({ j: null, status: 0, note: 'CSS 通道无法创建', raw: '' }); }
+}
+function chImg(base, qs, cb, to) {
+  var im = null, timer = null, done = false;
+  function fin(o) { if (done) return; done = true; clearTimeout(timer); if (im) { im.onload = im.onerror = null; } cb(o); }
+  try {
+    im = new Image();
+    timer = setTimeout(function () { fin({ j: null, status: 0, note: 'img 探针超时', raw: '' }); }, to);
+    im.onload = function () { fin({ j: { ok: true, probe: 1 }, status: 200, note: '服务器有响应（只测连通，拿不到数据）', raw: '' }); };
+    im.onerror = function () { fin({ j: null, status: 0, note: 'img 加载失败', raw: '' }); };
+    im.src = base + (base.indexOf('?') > -1 ? '&' : '?') + qs + '&transport=img';
+  } catch (e) { fin({ j: null, status: 0, note: 'img 探针无法创建', raw: '' }); }
+}
+
+var CHS = [
+  { k: 'jsonp', n: 'JSONP', f: chJsonp },
+  { k: 'iframe', n: 'iframe', f: chIframe },
+  { k: 'css', n: 'CSS 变量', f: chCss },
+  { k: 'img', n: 'img 探针', f: chImg }
+];
+
+ 
+function runApi(i, html, done) {
+  if (i >= API_LIST.length) { $('apiBox').innerHTML = html; done(); return; }
+  var base = API_LIST[i];
+  var qs = 'action=ping&_=' + Date.now();
+  var t0 = Date.now();
+  html += '<div style="margin:10px 0 4px;font-weight:600;font-size:13px">' + esc(base) + '</div>';
+  function nextCh(ci, acc) {
+    if (ci >= CHS.length) {
+      html += '<div class="res"><span class="t bad">✕ 四种方式全部失败</span>' +
+              '<div class="dim">四种方式都不需要跨域头还失败，说明地址不可达、被防爬挡住，或 api.php 不是最新版</div></div>';
+      log('[接口] ' + base + ' → 全部失败');
+      runApi(i + 1, html, done);
+      return;
+    }
+    var ch = CHS[ci];
+    var st = Date.now();
+    ch.f(base, qs, function (o) {
+      var ms = Date.now() - st;
+      if (o.j && o.j.ok) {
+        html += res('✅ ' + ch.n + ' 成功（' + ms + 'ms）',
+          '版本 ' + (o.j.version || '未知') + ' | 数据库 ' + (o.j.db ? '正常' : '异常') +
+          ' | 用户数 ' + (o.j.users != null ? o.j.users : '?') + ' | 来源 ' + (o.j.via || 'direct'), 'ok');
+        log('[接口] ' + base + ' ' + ch.n + ' → 成功 ' + ms + 'ms 版本=' + (o.j.version || '?'));
+        if (o.j.version && o.j.version !== API_EXPECT) {
+          html += '<div class="res"><span class="t warn">⚠️ 线上是旧版（' + esc(o.j.version) +
+                  '），服务可能还在更新，请把本页截图发给管理员</span></div>';
+        }
+        html += '<div class="res"><span class="t ok">✅ 结论：' + esc(base) + ' 可用</span>' +
+                '<div class="dim">走 ' + ch.n + ' 通道就能通，登录/注册应该正常</div></div>';
+        log('[接口] ' + base + ' → 可用（' + ch.n + '）');
+        runApi(i + 1, html, done);
+      } else {
+        html += res('✕ ' + ch.n + ' 失败（' + ms + 'ms）', o.note + (o.raw ? ' | ' + o.raw : ''), 'bad');
+        log('[接口] ' + base + ' ' + ch.n + ' → ' + o.note);
+        nextCh(ci + 1, acc);
+      }
+    }, 8000);
+  }
+  nextCh(0, null);
+}
+
+ 
+function runServer() {
+  $('srvBox').innerHTML = '<span class="dim">请求中…</span>';
+  var base = API_LIST[0];
+  var qs = 'action=diag&_=' + Date.now();
+  function go(ci) {
+    if (ci >= CHS.length) {
+      $('srvBox').innerHTML = '<span class="bad">四种方式都拿不到服务端信息</span>';
+      return;
+    }
+    CHS[ci].f(base, qs, function (o) {
+      if (o.j && o.j.ok) {
+        var d = o.j;
+        var h = '';
+        h += kv('接口版本', d.version || '未知',
+                d.version === '2026.10.09-d' ? 'ok' : 'warn');
+        h += kv('文件上传于', d.file_mtime || '未知');
+        h += kv('网站域名', d.host || '');
+        h += kv('收到 Origin', d.origin || '（空）');
+        h += kv('收到 Referer', (d.referer || '').slice(0, 60) || '（空）');
+        h += kv('你的公网 IP', d.client_ip || '');
+        h += kv('数据库', d.db ? '正常' : '异常：' + (d.db_error || ''), d.db ? 'ok' : 'bad');
+        h += kv('用户总数', d.user_count != null ? d.user_count : '?',
+                d.user_count > 0 ? 'ok' : 'warn');
+        h += kv('旧 users.txt', d.has_txt_users > 0 ? '仍存在（' + d.has_txt_users + ' 字节），确认是否已迁移' : '不存在',
+                d.has_txt_users > 0 ? 'warn' : 'ok');
+        var uh = '';
+        (d.users || []).slice(0, 10).forEach(function (u) {
+          uh += '<div class="res">' + esc(u.user) + ' | 积分 ' + esc(u.points) +
+                ' | 邮箱 ' + esc(u.email || '未绑定') + ' | 注册 ' + esc((u.created || '').slice(0, 10)) + '</div>';
+        });
+        h += '<div style="margin-top:10px;font-size:13px;color:#a8f0c6">用户列表（最多 10 条）</div>' + (uh || '<div class="dim">数据库里没有用户</div>');
+        $('srvBox').innerHTML = h;
+        log('[服务端] 版本=' + d.version + ' 数据库=' + d.db + ' 用户数=' + d.user_count + ' 文件时间=' + d.file_mtime);
+        if (d.version !== '2026.10.09-d') {
+          $('srvBox').innerHTML += '<div class="hintbox bad">⚠️ 服务可能还在更新（当前版本 ' +
+            esc(d.version) + '），请把本页截图发给管理员</div>';
+        }
+        if (d.user_count === 0) {
+          $('srvBox').innerHTML += '<div class="hintbox bad">⚠️ 数据库里没有用户。如果旧数据在 users.txt 里，' +
+            '请把本页截图发给管理员处理</div>';
+        }
+      } else {
+        go(ci + 1);
+      }
+    }, 8000);
+  }
+  go(0);
+}
+
+ 
+function runLogin() {
+  var u = $('dUser').value.trim(), p = $('dPass').value;
+  if (!u || !p) { $('loginBox').innerHTML = '<span class="warn">请先填写用户名和密码</span>'; return; }
+  $('loginBox').innerHTML = '<span class="dim">请求中…</span>';
+  var base = API_LIST[0];
+  var qs = 'action=login&user=' + encodeURIComponent(u) + '&pass=' + encodeURIComponent(p) + '&_=' + Date.now();
+  function go(ci) {
+    if (ci >= CHS.length) {
+      $('loginBox').innerHTML = '<div class="hintbox bad">✕ <b>四种方式都连不上接口</b><br>' +
+        '这不是你的账号问题，请把本页截图发给管理员处理～</div>';
+      log('[登录] 全部通道失败');
+      return;
+    }
+    CHS[ci].f(base, qs, function (o) {
+      if (o.j) {
+        if (o.j.ok) {
+          $('loginBox').innerHTML = '<div class="hintbox">✅ <b>登录成功</b>（通道：' + esc(CHS[ci].n) + '）<br>' +
+            '用户：' + esc((o.j.profile || {}).user || '') + ' | 积分：' + esc((o.j.profile || {}).points || 0) +
+            '<br>说明接口完全正常</div>';
+          log('[登录] 成功 ' + CHS[ci].n);
+        } else {
+          $('loginBox').innerHTML = '<div class="hintbox bad">⚠️ <b>接口能连通，但登录被拒绝</b><br>' +
+            '后端返回：' + esc(o.j.message || '') + '<br>' +
+            '这说明<b>跨域和网络都没问题</b>，问题在账号数据：账号不存在、密码不对、' +
+            '或旧数据没从 users.txt 迁移到数据库</div>';
+          log('[登录] 接口通但被拒绝：' + (o.j.message || ''));
+        }
+      } else {
+        $('loginBox').innerHTML = res('✕ ' + CHS[ci].n + ' 失败', o.note, 'bad');
+        go(ci + 1);
+      }
+    }, 8000);
+  }
+  go(0);
+}
+
+ 
+function conclude() {
+  var txt = LOG.join('\n');
+  var okApi = /\[接口\].*→ 成功/.test(txt);
+  var ctrlOk = /\[对照\].*→ (成功|HTTP 2\d\d)/.test(txt);
+  var refused = /接口通但被拒绝/.test(txt);
+  var h = '';
+  if (okApi && !refused) {
+    h = '<div class="hintbox">✅ 接口连通正常，登录失败请先看第 ⑤ 步的实测结果</div>';
+  } else if (refused) {
+    h = '<div class="hintbox bad">🎯 <b>定位到了：跨域和网络都没问题，是账号数据问题</b><br>' +
+        '请把本页截图发给管理员处理，不用自己操作～</div>';
+  } else if (ctrlOk) {
+    h = '<div class="hintbox bad">🎯 <b>定位到了：浏览器能跨域，是你自己的接口不返回跨域头</b><br>' +
+        '请把本页截图发给管理员处理，不用自己操作～</div>';
+  } else {
+    h = '<div class="hintbox bad">🎯 <b>定位到了：这台设备把跨域请求全掐了</b><br>' +
+        '连第三方接口都失败。换浏览器、关广告拦截插件、或用系统浏览器打开（别用微信内置浏览器）</div>';
+  }
+  $('conclusion').innerHTML = h;
+}
+
+$('runBtn').onclick = function () {
+  LOG = [];
+  this.disabled = true; this.textContent = '诊断中…';
+  var self = this;
+  runEnv(); runControl(); runServer();
+  runApi(0, '', function () {
+    self.disabled = false; self.textContent = '重新诊断';
+    conclude();
+  });
+};
+$('loginBtn').onclick = runLogin;
+
+ 
+(function () {
+  function auto() {
+    var b = $('runBtn');
+    if (b) b.click();
+  }
+  if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(auto, 60);
+  else window.addEventListener('DOMContentLoaded', function () { setTimeout(auto, 60); });
+})();
+$('copyBtn').onclick = function () {
+  var t = LOG.join('\n');
+  var ta = document.createElement('textarea');
+  ta.value = t; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); alert('已复制诊断结果'); } catch (e) { alert('复制失败，请手动选择'); }
+  ta.remove();
+  console.log('===== 诊断结果 =====\n' + t);
+};
+runEnv();
+</script>
+<script src="liquid-glass.js"></script>
+</body>
+</html>

@@ -11,25 +11,9 @@
 </head>
 <body data-theme="light">
 
-<div id="bg-loader">
-  <img class="loader-logo" id="loaderLogo" alt="" src="https://v6.gh-proxy.org/https://github.com/yegaoteng/mcserver/releases/download/jpg/xfan11.png" onerror="this.style.visibility='hidden'">
-
-  <div class="loader-steps" id="loaderSteps">
-    <div class="ls-item" data-step="bg"><i></i><span>加载背景中</span></div>
-    <div class="ls-item" data-step="user"><i></i><span>加载用户数据中</span></div>
-    <div class="ls-item" data-step="pref"><i></i><span>加载个性化设置中</span></div>
-    <div class="ls-item" data-step="notice"><i></i><span>加载公告</span></div>
-
-    <div class="ls-item" data-step="finishing"><i></i><span>即将完成</span></div>
-  </div>
-  <div class="progress-bar-bg">
-    <div class="progress-bar-fill" id="bgProgressFill"></div>
-  </div>
-</div>
-
-<div id="intro-splash">
-  <canvas id="intro-particles"></canvas>
-  <img id="introPoster" alt="">
+<!-- 首屏加载 -->
+<div id="bg-loader" role="status" aria-label="加载中">
+  <div class="boot-spinner"></div>
 </div>
 
 <div id="themeWipe" aria-hidden="true"></div>
@@ -44,6 +28,7 @@
 
 <canvas id="float-layer" aria-hidden="true"></canvas>
 
+<!-- 顶部导航 -->
 <div class="topbar wrap">
   <div class="nav-scroll" id="navScroll">
     <div class="nav-tab active" data-page="home">首页</div>
@@ -73,6 +58,7 @@
   <button type="button" class="survey-close" id="surveyClose" title="暂时隐藏">×</button>
 </div>
 
+<!-- 侧边栏 -->
 <div class="side-mask" id="sideMask"></div>
 
 <aside class="sidebar" id="sidebar">
@@ -104,6 +90,7 @@
 
 <div class="wrap">
 
+<!-- 首页 -->
   <div class="page active" id="page-home">
     <header class="hero liquid-glass">
       <div class="icon">
@@ -210,6 +197,7 @@
     </footer>
   </div>
 
+<!-- 监控 -->
   <div class="page" id="page-monitor">
     <section style="padding-top:20px;">
       <div class="sec-title">服务器监控</div>
@@ -235,6 +223,7 @@
     </section>
   </div>
 
+<!-- 更多 -->
   <div class="page" id="page-more">
     <section style="padding-top:20px;">
       <div class="sec-title">更多</div>
@@ -249,6 +238,7 @@
     </section>
   </div>
 
+<!-- 反馈 -->
   <div class="page" id="page-feedback">
     <section style="padding-top:20px;">
       <div class="sec-title">反馈 / 申诉</div>
@@ -281,6 +271,7 @@
     </section>
   </div>
 
+<!-- 我的 -->
   <div class="page" id="page-me">
     <section style="padding-top:20px;">
       <div class="sec-title">我的</div>
@@ -355,6 +346,7 @@
 </div>
 
 
+<!-- 浮动控件 -->
 <div id="scrollRing" class="scroll-ring" role="button" tabindex="-1" title="点击回到顶部" aria-label="浏览进度，点击回到顶部">
   <svg viewBox="0 0 44 44" aria-hidden="true">
     <circle class="sr-bg" cx="22" cy="22" r="19"></circle>
@@ -363,6 +355,7 @@
   <span class="sr-pct" id="srPct">0%</span>
 </div>
 
+<!-- 图片预览 -->
 <div id="imgPreview" class="img-preview" hidden>
 <button type="button" class="ip-close" id="ipClose" aria-label="关闭">×</button>
 <button type="button" class="ip-nav ip-prev" id="ipPrev" aria-label="上一张">‹</button>
@@ -372,6 +365,7 @@
 <div class="ip-tip" id="ipTip"></div>
 </div>
 
+<!-- 弹窗 -->
 <div id="confirmModal" class="xmodal">
   <div class="xmodal-box">
     <div class="xmodal-title" id="cfTitle">确认</div>
@@ -438,16 +432,12 @@
   </div>
 </div>
 
+<!-- 配置与脚本 -->
 <script src="app.js"></script>
 <script>
 
-const LOGO_URL = 'https://v6.gh-proxy.org/https://github.com/yegaoteng/mcserver/releases/download/jpg/xfan11.png';
-const INTRO_POSTER_URL = 'https://v6.gh-proxy.org/https://github.com/yegaoteng/mcserver/releases/download/jpg/2027.jpg';
-const LOADER_TIMEOUT = 6000;
-const BOOT_TIMEOUT = 10000;
-
-const SPLASH_SHOW = 1000;
-const SPLASH_FADE = 800;
+/* 配置 */
+const BOOT_SPIN_MS = 700;
 
 const FLOAT_ITEMS = [
   'https://v6.gh-proxy.org/https://github.com/yegaoteng/mcserver/releases/download/jpg/xfan11.png'
@@ -486,121 +476,29 @@ var CROSS_YEAR_TARGET = new Date(2027, 0, 1, 0, 0, 0);
 function safeGet(key, def) { try { var v = localStorage.getItem(key); return v !== null ? v : def; } catch(e) { return def; } }
 function safeSet(key, val) { try { localStorage.setItem(key, val); } catch(e) {} }
 
+/* 加载控制 */
 var loaderEl = document.getElementById('bg-loader');
-var progressFill = document.getElementById('bgProgressFill');
-var loaderSteps = document.getElementById('loaderSteps');
-
-var Loader = (function () {
-  'use strict';
-  var target = 0, shown = 0, hidden = false, raf = null;
-  var MIN_SHOW = 600;
-  var startAt = Date.now();
-
-  function tick() {
-
-    shown += (target - shown) * 0.12;
-    if (target - shown < 0.5) shown = target;
-    progressFill.style.width = Math.max(0, Math.min(100, shown)).toFixed(1) + '%';
-    if (shown >= 99.5 && target >= 100) { finish(); return; }
-    raf = requestAnimationFrame(tick);
-  }
-  function setTarget(pct) {
-    target = Math.max(target, Math.min(100, pct));
-    if (!raf) raf = requestAnimationFrame(tick);
-  }
-  function finish() {
-    if (hidden) return;
-    var wait = Math.max(0, MIN_SHOW - (Date.now() - startAt));
-    setTimeout(hideLoader, wait);
-  }
-  return {
-    set: setTarget,
-
-    step: function (doneCount, total) {
-      if (total > 0) setTarget(doneCount / total * 100);
-    },
-    done: function () { setTarget(100); },
-    isHidden: function () { return hidden; },
-    markHidden: function () { hidden = true; if (raf) cancelAnimationFrame(raf); }
-  };
-})();
-
-function setLoaderProgress(percent) { Loader.set(percent); }
-
-var LS_ORDER = ['bg', 'user', 'pref', 'notice', 'finishing'];
-var LS_TEXT = {
-  bg: '加载背景中…', user: '加载用户数据中…',
-  pref: '加载个性化设置中…', notice: '加载公告…',
-  finishing: '即将完成…'
-};
-
-var LS_WEIGHT = { bg: 55, user: 15, pref: 15, notice: 15, finishing: 0 };
-var lsCur = -1;
-
-function lsSetText(txt) {
-  var box = document.getElementById('loaderSteps');
-  if (!box || lsCur < 0 || lsCur >= LS_ORDER.length) return;
-  var el = box.querySelector('[data-step="' + LS_ORDER[lsCur] + '"] span');
-  if (el) el.textContent = txt;
-}
-function lsIndexOf(key) { return LS_ORDER.indexOf(key); }
-function lsBaseOf(key) {
-  var base = 0;
-  for (var i = 0; i < LS_ORDER.length; i++) {
-    if (LS_ORDER[i] === key) break;
-    base += (LS_WEIGHT[LS_ORDER[i]] || 0);
-  }
-  return base;
-}
-
-function lsRender() {
-  var box = document.getElementById('loaderSteps');
-  if (!box) return;
-  Array.prototype.forEach.call(box.children, function (el) {
-    var isCur = lsIndexOf(el.dataset.step) === lsCur;
-    el.classList.toggle('cur', isCur);
-    el.classList.toggle('active', isCur);
-  });
-}
-
-function lsStep(key) {
-  var i = lsIndexOf(key);
-  if (i < 0 || i <= lsCur) return;
-  lsCur = i;
-  lsRender();
-  lsSetText(LS_TEXT[key] || '加载中…');
-  Loader.set(lsBaseOf(key));
-}
-
-function lsPhaseProgress(key, ratio) {
-  var r = Math.max(0, Math.min(1, ratio || 0));
-  Loader.set(Math.min(100, lsBaseOf(key) + (LS_WEIGHT[key] || 0) * r));
-}
-
-var lsFinished = false;
-function lsFinish() {
-  if (lsFinished) return;
-  lsFinished = true;
-
-  lsStep('finishing');
-  Loader.done();
-}
-
-window.__xfanLoadStep = lsStep;
-window.__xfanLoadFinish = lsFinish;
-window.__xfanPhaseProgress = lsPhaseProgress;
-lsStep('bg');
+var bootStart = Date.now();
+var bootHidden = false;
 
 function hideLoader() {
-  if (Loader.isHidden()) return;
-  Loader.markHidden();
-  loaderEl.classList.add('hidden');
-  setTimeout(function () { loaderEl.style.display = 'none'; }, 700);
-
-  document.documentElement.classList.add('bg-ready');
-  document.dispatchEvent(new CustomEvent('bg:ready'));
+  if (bootHidden || !loaderEl) return;
+  bootHidden = true;
+  var wait = Math.max(0, BOOT_SPIN_MS - (Date.now() - bootStart));
+  setTimeout(function () {
+    loaderEl.classList.add('hidden');
+    setTimeout(function () { loaderEl.style.display = 'none'; }, 260);
+    document.documentElement.classList.add('bg-ready', 'intro-done');
+    document.dispatchEvent(new CustomEvent('bg:ready'));
+    document.dispatchEvent(new CustomEvent('intro:done'));
+  }, wait);
 }
 
+window.__xfanLoadStep = function () {};
+window.__xfanLoadFinish = function () {};
+window.__xfanPhaseProgress = function () {};
+
+/* 时钟与倒计时 */
 function pad2(n) { return String(n).padStart(2, '0'); }
 
 function getNextEve(now) {
@@ -693,6 +591,7 @@ function renderFlip(el, str) {
 tickVisitorTime();
 setInterval(tickVisitorTime, 1000);
 
+/* 页面交互 */
 (function () {
   var t = null, root = document.documentElement;
   function on() {
@@ -747,31 +646,13 @@ setInterval(tickVisitorTime, 1000);
   upd();
 })();
 
+/* 启动任务 */
 (function () {
   'use strict';
-  var total = 2, done = 0;
-  function step() { done++; lsPhaseProgress('bg', done / total); }
-  ['loaderLogo', 'introPoster'].forEach(function (id) {
-    var el = document.getElementById(id);
-    if (!el || el.complete) { step(); return; }
-    el.addEventListener('load', step, { once: true });
-    el.addEventListener('error', step, { once: true });
-  });
-  setTimeout(lsFinish, LOADER_TIMEOUT + BOOT_TIMEOUT);
-
-  var started = false;
-  function ready() {
-    if (started) return;
-    started = true;
-    lsPhaseProgress('bg', 1);
-    lsStep('user');
-    if (typeof window.__xfanBootTasks === 'function') {
-      try { window.__xfanBootTasks(lsFinish); } catch (e) { lsFinish(); }
-    } else {
-      lsFinish();
-    }
+  if (typeof window.__xfanBootTasks === 'function') {
+    try { window.__xfanBootTasks(function () {}); } catch (e) {}
   }
-  ready();
+  setTimeout(hideLoader, BOOT_SPIN_MS);
 })();
 
 (function () {
@@ -787,86 +668,7 @@ setInterval(tickVisitorTime, 1000);
   });
 })();
 
-(function () {
-  'use strict';
-  var splash = document.getElementById('intro-splash');
-  var poster = document.getElementById('introPoster');
-  var canvas = document.getElementById('intro-particles');
-  var ctx = canvas.getContext('2d');
-  var particles = [];
-  var rafId = null, running = false;
-
-  function waitForLoader(callback) {
-    if (document.documentElement.classList.contains('bg-ready')) return callback();
-    document.addEventListener('bg:ready', callback, { once: true });
-  }
-
-  poster.src = INTRO_POSTER_URL;
-  poster.onerror = function () { poster.style.display = 'none'; };
-
-  function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
-  window.addEventListener('resize', resize);
-  resize();
-
-  function spawn() {
-    var count = Math.floor((canvas.width * canvas.height) / 9000);
-    particles = [];
-    for (var i = 0; i < count; i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: 1.6 + Math.random() * 2.4,
-        a: 0.35 + Math.random() * 0.65,
-        s: 0.15 + Math.random() * 0.4,
-        tw: Math.random() * Math.PI * 2
-      });
-    }
-  }
-  function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (var i = 0; i < particles.length; i++) {
-      var p = particles[i];
-      p.tw += 0.04;
-      var alpha = p.a * (0.5 + 0.5 * Math.sin(p.tw));
-      ctx.beginPath();
-      ctx.fillStyle = 'rgba(255,255,255,' + alpha.toFixed(3) + ')';
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    rafId = requestAnimationFrame(draw);
-  }
-
-  function start() {
-    running = true;
-    splash.classList.add('visible');
-    spawn();
-    draw();
-
-    setTimeout(function () { splash.classList.add('fading'); }, SPLASH_SHOW);
-    setTimeout(function () {
-      splash.classList.add('gone');
-      stop();
-
-      document.documentElement.classList.add('intro-done');
-      document.dispatchEvent(new CustomEvent('intro:done'));
-    }, SPLASH_SHOW + SPLASH_FADE);
-  }
-  function stop() {
-    if (!running) return;
-    running = false;
-    cancelAnimationFrame(rafId);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    splash.classList.remove('visible');
-
-    splash.style.pointerEvents = 'none';
-  }
-
-  waitForLoader(start);
-})();
-
+/* 背景装饰 */
 (function () {
   'use strict';
   var cv = document.getElementById('cursorDeco');
@@ -1176,7 +978,7 @@ setInterval(tickVisitorTime, 1000);
   }
 
   function wait() {
-    var begin = function () { setTimeout(start, SPLASH_SHOW + SPLASH_FADE + 200); };
+    var begin = function () { setTimeout(start, 200); };
     if (document.documentElement.classList.contains('bg-ready')) return begin();
     document.addEventListener('bg:ready', begin, { once: true });
   }
@@ -1365,6 +1167,7 @@ loadServerStartup();
 queryStatus();
 setInterval(queryStatus, 30000);
 
+/* 监控图表 */
 let metrics = [];
 let currentRange = '10m';
 const WINDOW_MS = { '10m': 600000, '1h': 3600000, '24h': 86400000, '7d': 604800000, '30d': 2592000000 };
@@ -1591,7 +1394,7 @@ window.addEventListener('resize', function() {
   if (document.getElementById('page-monitor').classList.contains('active')) redrawAllCharts();
 });
 
-setTimeout(hideLoader, LOADER_TIMEOUT + 2000);
+setTimeout(hideLoader, 1000);
 
 
 </script>

@@ -1,3 +1,4 @@
+/* 液态玻璃折射 */
 (function () {
   'use strict';
 
@@ -182,6 +183,7 @@
   }
   }
 
+/* 滤镜生成 */
   function getFilter(w, h, strength) {
     const qw = Math.max(8, Math.round(w / QUANT) * QUANT);
     const qh = Math.max(8, Math.round(h / QUANT) * QUANT);
@@ -213,10 +215,12 @@
     return ['input', 'textarea', 'select', 'option', 'img', 'canvas', 'svg', 'video', 'iframe'].indexOf(tag) < 0;
   }
 
+/* 滤镜挂载 */
   function mount(el) {
     if (el.__lgReady) return;
     el.__lgReady = true;
     if (!IS_SUPPORTED) {
+/* 兼容降级 */
       el.classList.add('lg-fallback');
       return;
     }

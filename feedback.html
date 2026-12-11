@@ -285,6 +285,7 @@ function chIframe(base, data, cb, timeout) {
   } catch (e) { fin(null); }
 }
 var CHANNELS = { post: chPost, get: chGet, jsonp: chJsonp, iframe: chIframe };
+/* 接口层 */
 function callBase(base, data, cb, single) {
   var order = single ? ['post'] : ['post', 'get', 'jsonp', 'iframe'], i = 0;
   (function next() {
@@ -410,6 +411,7 @@ $('logoutLink').onclick = function (e) {
  
 var contentEl = $('content'), charCount = $('charCount');
 contentEl.addEventListener('input', function () { charCount.textContent = contentEl.value.length + ' / 5000'; });
+/* 反馈提交 */
 $('submitBtn').onclick = function () {
   var content = contentEl.value.trim();
   var email = $('email').value.trim();
