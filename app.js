@@ -177,7 +177,7 @@
   
    
   var MORE_LINKS = [
-    { name: '匿名投票',   url: 'https://xiaof.hyperphp.com/t/' }
+    { name: '匿名投票',   url: 'https://tp.ffurry.cc.cd' }
   ];
 
    
