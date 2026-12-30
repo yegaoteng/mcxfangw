@@ -979,6 +979,17 @@ html.solid-on .topbar {
  
 html.is-scrolling .liquid-glass { transition: none !important; }
 
+/* 滚动渐显 */
+.reveal { opacity: 0; }
+.reveal.in { animation: revealUp .62s cubic-bezier(.22,.9,.28,1) both; }
+.liquid-glass.reveal.in, [data-liquid].reveal.in { animation-name: revealFade; }
+@keyframes revealUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes revealFade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal.in { opacity: 1; animation: none !important; }
+}
+
+
 
  
 .flip-clock { display: inline-flex; align-items: center; justify-content: flex-end; gap: 1px; letter-spacing: 0; }
