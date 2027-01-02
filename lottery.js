@@ -26,16 +26,82 @@
     if (E('gachaHint')) E('gachaHint').textContent = st.logged ? (st.points < (gc.cost || 500) ? '积分不够，去「我的」签到攒一攒' : '高品质物品概率较低，祝你好运') : '登录后才能抽奖';
     if (E('gridHint')) E('gridHint').textContent = st.logged ? '消耗更高，奖池整体品质也更高' : '登录后才能抽奖';
   }
+  function mcIcon(mc, fallback, cls) {
+    var id = String(mc || '').replace(/^minecraft:/, '');
+    var f = esc(fallback || '?');
+    var c = 'mc-ico' + (cls ? ' ' + cls : '');
+    if (!id) return '<span class="' + c + '"><em>' + f + '</em></span>';
+    return '<span class="' + c + '"><img src="assets/mc/' + encodeURIComponent(id) + '.png" alt="" ' +
+      'onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'\'">' +
+      '<em style="display:none">' + f + '</em></span>';
+  }
+  window.xfanMcIcon = mcIcon;
+  var PHYS = null;
   function balls() {
     var box = E('gachaBalls');
     if (!box) return;
     var cs = ['#5fd6a4', '#f2c14e', '#a77bf3', '#5ec8f2', '#f07b85', '#8fd16f', '#ef9b45'];
     var h = '';
-    for (var i = 0; i < 18; i++) {
-      var x = (i * 37 + 11) % 88, y = 34 + (i * 53) % 58, c = cs[i % cs.length];
-      h += '<i style="left:' + x + '%;top:' + y + '%;background:' + c + ';animation-delay:' + (i * 0.07).toFixed(2) + 's"></i>';
-    }
+    for (var i = 0; i < 18; i++) h += '<i style="background:' + cs[i % cs.length] + '"></i>';
     box.innerHTML = h;
+    var nodes = [].slice.call(box.querySelectorAll('i'));
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var W = box.clientWidth || 230, H = box.clientHeight || 154, r = 13;
+    var ps = nodes.map(function (el, i) {
+      var x = r + ((i * 47 + 17) % Math.max(1, W - 2 * r));
+      var y = r + ((i * 31 + 9) % Math.max(1, H - 2 * r - 30));
+      return { el: el, x: x, y: y, vx: 0, vy: 0 };
+    });
+    function draw() {
+      ps.forEach(function (p) { p.el.style.left = p.x + 'px'; p.el.style.top = p.y + 'px'; });
+    }
+    draw();
+    if (reduce) { PHYS = { kick: function () {} }; return; }
+    var g = 1500, e = 0.58, friction = 0.986, dt = 1 / 60, last = 0, acc = 0, raf = 0;
+    function step() {
+      var W2 = box.clientWidth || 230, H2 = box.clientHeight || 154;
+      ps.forEach(function (p) {
+        p.vy += g * dt;
+        p.vx *= 0.998;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.y > H2 - r) { p.y = H2 - r; p.vy = -p.vy * e; p.vx *= friction; }
+        if (p.y < r) { p.y = r; p.vy = Math.abs(p.vy) * e; }
+        if (p.x < r) { p.x = r; p.vx = Math.abs(p.vx) * e; }
+        if (p.x > W2 - r) { p.x = W2 - r; p.vx = -Math.abs(p.vx) * e; }
+      });
+      for (var i = 0; i < ps.length; i++) {
+        for (var j = i + 1; j < ps.length; j++) {
+          var a = ps[i], b = ps[j], dx = b.x - a.x, dy = b.y - a.y;
+          var d2 = dx * dx + dy * dy, min = 2 * r;
+          if (d2 >= min * min || d2 < 0.01) continue;
+          var d = Math.sqrt(d2), nx = dx / d, ny = dy / d, overlap = (min - d) / 2;
+          a.x -= nx * overlap; a.y -= ny * overlap; b.x += nx * overlap; b.y += ny * overlap;
+          var rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+          if (rv > 0) continue;
+          var imp = -(1 + e) * rv / 2;
+          a.vx -= imp * nx; a.vy -= imp * ny; b.vx += imp * nx; b.vy += imp * ny;
+        }
+      }
+      draw();
+    }
+    function loop(t) {
+      raf = requestAnimationFrame(loop);
+      if (document.hidden) { last = t; return; }
+      if (!last) last = t;
+      acc += Math.min(0.1, (t - last) / 1000); last = t;
+      var n = 0;
+      while (acc >= dt && n < 5) { step(); acc -= dt; n++; }
+    }
+    raf = requestAnimationFrame(loop);
+    PHYS = {
+      kick: function () {
+        ps.forEach(function (p) {
+          p.vy -= 380 + Math.random() * 320;
+          p.vx += (Math.random() - 0.5) * 420;
+        });
+      },
+      stop: function () { cancelAnimationFrame(raf); }
+    };
   }
   var ORDER = [0, 1, 2, 5, 8, 7, 6, 3];
   function renderGrid() {
@@ -50,7 +116,7 @@
       var c = map[p] || {};
       var g = grade(c.grade);
       h += '<div class="g9-cell" data-pos="' + p + '" style="--gc:' + g.color + '">' +
-        '<div class="g9-icon">' + esc(c.icon) + '</div><div class="g9-name">' + esc(c.name) + '</div>' +
+        '<div class="g9-icon">' + mcIcon(c.mcItem, c.icon) + '</div><div class="g9-name">' + esc(c.name) + '</div>' +
         '<div class="g9-grade" style="color:' + g.color + '">' + esc(g.name) + '</div></div>';
     }
     box.innerHTML = h;
@@ -65,7 +131,7 @@
     box.style.setProperty('--rc', g.color);
     E('resultGrade').textContent = g.name;
     E('resultGrade').style.color = g.color;
-    E('resultIcon').textContent = r.icon || '?';
+    E('resultIcon').innerHTML = mcIcon(r.mcItem, r.icon);
     var more = (r.prizes || []).length > 1 ? '（另有 ' + (r.prizes.slice(1).map(function (p) { return p.name + ' ×' + p.amount; }).join('、')) + '）' : '';
     E('resultName').textContent = r.name + (r.amount > 1 ? ' ×' + r.amount : '');
     E('resultSub').textContent = '已放入背包' + more;
@@ -81,7 +147,7 @@
       var list = j.list || [];
       box.innerHTML = list.length ? list.map(function (x) {
         var r = x.result || {}, g = grade(r.grade);
-        return '<div class="fb-item"><span class="lot-h-icon" style="color:' + g.color + '">' + esc(r.icon || '?') + '</span>' +
+        return '<div class="fb-item"><span class="lot-h-icon" style="color:' + g.color + '">' + mcIcon(r.mcItem, r.icon) + '</span>' +
           '<span>' + esc(r.name || '物品') + '</span><span class="hint">' + esc(x.created) + ' · ' + (x.kind === 'grid' ? '九宫格' : '扭蛋机') + ' · -' + x.cost + '</span></div>';
       }).join('') : '<div class="hint">暂无记录</div>';
     });
@@ -101,10 +167,11 @@
   function playGacha(res, done) {
     var m = E('gachaMachine'), cap = E('gachaCapsule');
     if (m) { m.classList.remove('shaking'); void m.offsetWidth; m.classList.add('shaking'); }
+    if (PHYS) PHYS.kick();
     if (cap) {
       cap.className = 'gacha-capsule';
       cap.style.background = grade(res.grade).color;
-      cap.textContent = res.icon || '?';
+      cap.innerHTML = mcIcon(res.mcItem, res.icon);
       setTimeout(function () { cap.classList.add('drop'); }, 620);
     }
     setTimeout(function () {

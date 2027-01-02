@@ -2325,7 +2325,7 @@
         ? '密码每 30 天只能修改一次（当前可修改）'
         : '改密码冷却中，还需 ' + Math.ceil((p.pwd_in || 0) / 86400) + ' 天';
       
-      var signedToday = String(p.last_sign || '').slice(0, 10) === todayStr();
+      var signedToday = p.signed_today === true || String(p.last_sign || '').slice(0, 10) === todayStr();
       $('meSign').disabled = signedToday;
       $('meSignHint').textContent = signedToday ? '今天已签到，明天再来（+10~100 积分）'
         : '今日未签到，可获得 10~100 随机积分';
@@ -2436,6 +2436,7 @@
         $('mePoints').textContent = j.profile.points;
         $('meSign').disabled = true;
         $('meSignHint').textContent = '今天已签到，明天再来（+10~100 积分）';
+        if (typeof refreshMe === 'function') refreshMe();
       });
     };
      
@@ -2449,7 +2450,7 @@
           return toast($('meMsg'), '无法确认签到结果，请稍后再试', false);
         }
         var p = r.profile;
-        var signed = String(p.last_sign || '').slice(0, 10) === todayStr();
+        var signed = p.signed_today === true || String(p.last_sign || '').slice(0, 10) === todayStr();
         $('mePoints').textContent = p.points || 0;
         curPoints = Number(p.points) || 0;
         if (signed) {
@@ -2537,15 +2538,33 @@
       $('fbBody').style.display = 'none';
       setLoginLabel('');
     }
-    switchPage('home');   
+    switchPage('home');
+  }
+
+  function restoreLoginUI(p) {
+    var el = $('navUser');
+    if (el) el.classList.add('is-me');
+    $('fbLockTip').style.display = 'none';
+    $('fbBody').style.display = '';
+    setLoginLabel(p.user);
+    refreshMe();
+    refreshFeedback();
+    syncThemeOnLogin(p);
+  }
+  function xfanSyncSession() {
+    api('session', {}, function (j) {
+      if (j && j.ok && j.logged) {
+        if (!isLogin()) xsSet(TOKEN_KEY, 'node');
+        api('me', {}, function (m) {
+          if (m && m.ok && m.profile) restoreLoginUI(m.profile);
+          else afterLogout();
+        });
+      } else if (isLogin()) afterLogout();
+    });
   }
 
   window.xfanApi = api;
-  window.xfanSyncSession = function () {
-    api('session', {}, function (j) {
-      if (j && j.ok && j.logged && !isLogin()) xsSet(TOKEN_KEY, 'node');
-    });
-  };
+  window.xfanSyncSession = xfanSyncSession;
 
   window.xfanIsLogin = isLogin;
   window.xfanToast = showToast;

@@ -11,7 +11,7 @@
   function cell(s, i, mini) {
     if (!s) return '<div class="bag-cell' + (mini ? ' mini' : '') + '"></div>';
     return '<div class="bag-cell' + (mini ? ' mini' : '') + (st.sel[i] ? ' on' : '') + '" data-i="' + i + '" style="--ic:' + gradeColor(s.grade) + '" title="' + esc(s.name) + ' ×' + s.count + '">' +
-      '<span class="bag-icon">' + esc(s.icon) + '</span>' +
+      '<span class="bag-icon">' + (window.xfanMcIcon ? window.xfanMcIcon(s.mcItem, s.icon) : esc(s.icon)) + '</span>' +
       (s.count > 1 ? '<span class="bag-num">' + s.count + '</span>' : '') + '</div>';
   }
   function mini() {

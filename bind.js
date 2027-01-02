@@ -24,32 +24,43 @@
     if (E('bindName') && b) E('bindName').textContent = b.mcName;
     if (E('bagBound')) E('bagBound').innerHTML = b ? (avatar(b.mcName) + ' 已绑定游戏名：' + esc(b.mcName)) : '未绑定游戏名，请先在「我的」页完成玩家绑定';
   }
-  function state() {
-    A('bind_state', {}, function (j) { if (j.ok) showBound(j.bound); });
+  var roster = [];
+  function render(kw) {
+    var sel = E('bindSelect');
+    if (!sel) return;
+    var q = String(kw || '').trim().toLowerCase();
+    var list = roster.filter(function (n) { return !q || n.toLowerCase().indexOf(q) >= 0; });
+    sel.innerHTML = list.length
+      ? list.map(function (n) { return '<option value="' + esc(n) + '"' + (picked === n ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('')
+      : '<option disabled>' + (roster.length ? '没找到匹配的游戏名' : '名册为空') + '</option>';
   }
-  function search() {
-    var box = E('bindList');
+  function showPicked() {
+    var a = E('bindPickedAvatar'), n = E('bindPickedName'), w = E('bindPicked');
+    if (w) w.style.display = picked ? '' : 'none';
+    if (a) a.innerHTML = picked ? avatar(picked) : '';
+    if (n) n.textContent = picked ? picked : '';
+  }
+  function loadRoster() {
+    var sel = E('bindSelect');
     if (!window.xfanIsLogin()) { window.xfanOpenLogin(); return; }
-    if (box) box.innerHTML = '<div class="hint">查询中…</div>';
-    A('bind_search', { keyword: E('bindSearch') ? E('bindSearch').value : '' }, function (j) {
-      if (!box) return;
-      if (!j.ok) { box.innerHTML = '<div class="hint">' + esc(j.message || '查询失败') + '</div>'; return; }
-      var list = j.list || [];
-      box.innerHTML = list.length ? list.map(function (n) {
-        return '<div class="bind-opt' + (picked === n ? ' on' : '') + '" data-n="' + esc(n) + '">' + avatar(n) + '<span>' + esc(n) + '</span></div>';
-      }).join('') : '<div class="hint">没找到，换个关键词试试</div>';
-      [].forEach.call(box.querySelectorAll('.bind-opt'), function (o) {
-        o.onclick = function () {
-          picked = o.dataset.n;
-          [].forEach.call(box.querySelectorAll('.bind-opt'), function (x) { x.classList.toggle('on', x === o); });
-          msg('已选择：' + picked + '，请输入该账号密码后确认绑定', true);
-        };
-      });
+    if (sel) sel.innerHTML = '<option disabled>读取名册中…</option>';
+    A('bind_roster', {}, function (j) {
+      if (!j.ok) {
+        if (sel) sel.innerHTML = '<option disabled>' + esc(j.message || '读取失败') + '</option>';
+        msg(j.message || '读取失败');
+        return;
+      }
+      roster = j.list || [];
+      render(E('bindSearch') ? E('bindSearch').value : '');
+      showPicked();
     });
+  }
+  function state() {
+    A('bind_state', {}, function (j) { if (j.ok) { showBound(j.bound); if (!j.bound) loadRoster(); } });
   }
   function submit() {
     if (!window.xfanIsLogin()) { window.xfanOpenLogin(); return; }
-    if (!picked) { msg('请先搜索并选择自己的游戏名'); return; }
+    if (!picked) { msg('请先选择自己的游戏名'); return; }
     var p = E('bindPass') ? E('bindPass').value : '';
     if (!p) { msg('请输入该游戏账号的密码'); return; }
     if (!confirm('绑定后不可进行更改，确认绑定游戏名「' + picked + '」吗？')) return;
@@ -63,8 +74,19 @@
     });
   }
   function init() {
-    var s = E('bindSearchBtn'); if (s) s.onclick = search;
-    var i = E('bindSearch'); if (i) i.onkeydown = function (e) { if (e.key === 'Enter') search(); };
+    showPicked();
+    var s = E('bindSearchBtn'); if (s) s.onclick = loadRoster;
+    var i = E('bindSearch');
+    if (i) {
+      i.oninput = function () { render(i.value); };
+      i.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); loadRoster(); } };
+    }
+    var sel = E('bindSelect');
+    if (sel) sel.onchange = function () {
+      picked = sel.value || '';
+      showPicked();
+      msg('已选择：' + picked + '，请输入该账号密码后确认绑定', true);
+    };
     var b = E('bindSubmit'); if (b) b.onclick = submit;
     var f = E('bindToFeedback');
     if (f) f.onclick = function () {

@@ -285,7 +285,6 @@
             <div class="v-line"><span class="v-label">注册邮箱：</span><span id="meEmail">--</span></div>
             <div class="v-line"><span class="v-label">登录方式：</span><span id="meAuthFrom">--</span></div>
           </div>
-          <div class="hint" id="meAuthTip" style="display:none">显示名可在本站修改，不会影响 Auth Login 账号</div>
         </div>
 
         <div class="me-block">
@@ -318,7 +317,6 @@
               <button class="xbtn xbtn-sm" id="meBindMail">绑定邮箱</button>
             </div>
           </div>
-          <div class="hint" id="meMailLocked" style="display:none">🔒 邮箱已绑定，不支持自行修改；如需更换请联系管理员修改数据文件。</div>
           <div class="xmsg" id="meMsg"></div>
            </div>
           </div>
@@ -331,7 +329,7 @@
               <div class="me-points-num" id="mePoints">0</div>
               <div class="me-points-label">当前积分</div>
               <button class="xbtn" id="meSign">每日签到（+10~100）</button>
-              <div class="hint" id="meSignHint">每天可签到一次，积分可用于后续开放的功能</div>
+              <div class="hint" id="meSignHint"></div>
             </div>
           </div>
         </div>
@@ -345,22 +343,20 @@
           <div class="me-block-title">背包 <span class="hint" id="meBagCount">0 / 36 格</span></div>
           <div class="bag-mini" id="meBagMini"></div>
           <button class="xbtn" id="meBagOpen">进入背包</button>
-          <div class="hint">抽奖获得的物品会放进背包，可提取到游戏内（支持离线暂存）</div>
         </div>
 
         <div class="me-block">
           <div class="me-block-title">玩家绑定</div>
           <div id="bindLocked" style="display:none">
             <div class="v-line"><span id="bindAvatar" class="bind-avatar-box"></span><span class="v-label">已绑定游戏名：</span><span id="bindName">--</span></div>
-            <div class="hint">绑定后不可进行更改，提取物品将发送到这个游戏名</div>
           </div>
           <div id="bindForm">
-            <div class="hint" style="margin-bottom:8px">绑定后不可进行更改，请确认是你自己的游戏账号</div>
             <div class="find-row">
-              <input class="xinput" id="bindSearch" placeholder="搜索已注册的游戏名">
-              <button class="xbtn xbtn-sm" id="bindSearchBtn">搜索</button>
+              <input class="xinput" id="bindSearch" placeholder="搜索游戏名">
+              <button class="xbtn xbtn-sm" id="bindSearchBtn">刷新</button>
             </div>
-            <div class="bind-list" id="bindList"></div>
+            <select class="bind-select" id="bindSelect" size="7"></select>
+            <div class="bind-picked" id="bindPicked"><span id="bindPickedAvatar"></span><span id="bindPickedName"></span></div>
             <input class="xinput" id="bindPass" type="password" placeholder="该游戏账号的密码" autocomplete="off">
             <button class="xbtn" id="bindSubmit">确认绑定</button>
             <div class="xmsg" id="bindMsg"></div>
@@ -420,7 +416,6 @@
     </div>
     <div class="lot-bar liquid-glass">
       <div id="bagBound">未绑定游戏名</div>
-      <div class="hint">相同物品自动叠加，每格最多 64 个；提取不在线时由插件暂存，上线后自动发放</div>
     </div>
     <div class="lot-panel liquid-glass">
       <div class="lot-panel-title">物品栏 <span class="hint" id="bagCount">0 / 36 格</span></div>
