@@ -1,3 +1,4 @@
+/* 授权回调 */
 const AUTH_ORIGIN = 'https://auth.ffurry.cc.cd';
 const SITE_ORIGIN = 'https://mc.xfan.l.cd';
 const CLIENT_ID = 'al_02eec4c7d07f41aead9d';

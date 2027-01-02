@@ -1,5 +1,5 @@
  
-/* 配置 */
+ 
 (function () {
   'use strict';
 
@@ -62,7 +62,7 @@
     }
     authFinish(ticket);
   }
-/* 账号与授权 */
+ 
   function initAuthLogin() {
     var btn = $('lgAuthBtn');
     if (btn) {
@@ -73,7 +73,7 @@
     authCallback();
   }
 
-/* 接口入口 */
+ 
   var API_LIST = [
     { url: 'https://xiaof.hyperphp.com/php/api.php', name: '直连接口', tag: '源站' },
      
@@ -177,12 +177,12 @@
   
    
   var MORE_LINKS = [
-    { name: '匿名投票',   url: 'https://tp.ffurry.cc.cd' }
+    { name: '匿名投票',   url: 'https://xiaof.hyperphp.com/t/' }
   ];
 
    
 
-/* 主题与外观 */
+ 
   var THEMES = [
     { id: 'default', name: '默认', desc: '纯色背景', css: '', colors: ['#12bfa0', '#0a7f6c', '#05463c'] },
     { id: 'gold',    name: '金红华章', desc: '金色耐看', css: 'theme-gold.css',
@@ -603,16 +603,13 @@
   };
   var STRICT_WRITE = { feedback_add: 1 };
   var flying = {};
-/* 接口层 */
+ 
   function api(action, data, cb) {
     data = data || {};
-    data.action = action;
     var t = xsGet(TOKEN_KEY, '');
     if (t) data.token = t;
-
     if (LOCK_ACTIONS[action]) {
       if (flying[action]) {
-        console.warn('[接口] ' + action + ' 正在进行中，本次请求已合并，不会重复执行');
         flying[action].push(cb);
         return;
       }
@@ -625,104 +622,70 @@
         try { raw(j); } catch (e) {}
       };
     }
-
-     
-    var strict = !!STRICT_WRITE[action];
-    var list = [];
-    var seen = {};
-    function push(u) { if (!u || seen[u]) return; seen[u] = 1; list.push(u); }
-    if (strict) {
-      push(xsGet(API_OK_KEY, '') || API_BASE);
-    } else {
-      push(xsGet(API_OK_KEY, ''));
-      push(API_BASE);
-      API_CANDIDATES.forEach(push);
+    var base = (window.XFAN_CONFIG && window.XFAN_CONFIG.apiBase) || '';
+    var url = String(base).replace(/\/$/, '') + '/api/' + action;
+    var pool = window.__xfanNonces || (window.__xfanNonces = []);
+    var queue = window.__xfanNonceQueue || (window.__xfanNonceQueue = []);
+    function refill(j) {
+      if (!j || !j.nonces) return;
+      for (var i = 0; i < j.nonces.length && pool.length < 12; i++) pool.push(j.nonces[i]);
     }
-
-     
-
-    var NET_RETRY = 2;
-    var netTry = 0;
-
-    var idx = 0;
-    var legacyHit = false;    
-    (function next() {
-      if (idx >= list.length) {
-        if (strict) {
-          cb({ ok: false, __maybeDone: true,
-               message: '请求已发出但没等到回应，可能已经提交，请刷新确认，不要重复点击。' });
+    function fire(n, retried) {
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        cb({ ok: false, __fail: true, __timeout: true, __maybeDone: true, message: '服务器响应有点慢，请稍后再试～' });
+      }, 9000);
+      fetch(url, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', 'X-Nonce': n || '' },
+        body: JSON.stringify(data)
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        refill(j);
+        if (j && j.nonce) window.__xfanNonce = j.nonce;
+        if (!retried && j && /^nonce_/.test(String(j.code || ''))) {
+          pool.length = 0;
+          fetch(String(base).replace(/\/$/, '') + '/api/session', {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json' }, body: '{}'
+          }).then(function (r) { return r.json(); }).then(function (j2) {
+            refill(j2);
+            fire(pool.shift() || '', true);
+          }).catch(function () { cb(j); });
           return;
         }
-         
-        if (legacyHit) {
-          console.warn('[接口] 所有入口均为旧版，不认识 ' + action);
-          cb({ ok: false, message: '服务正在更新中，请稍后再试～' });
-          return;
-        }
-        console.error('[接口] 所有地址都不可用：', list);
-        forgetApi();   
-        if (netTry < NET_RETRY) {
-          netTry++;
-          var wait = netTry === 1 ? 600 : 1400;   
-          console.warn('[接口] 网络层失败，' + (wait / 1000) + ' 秒后第 ' + netTry + ' 次重试（防爬可能是概率性的）');
-          idx = 0;
-          setTimeout(next, wait);
-          return;
-        }
-        cb({ ok: false, message: '暂时连不上服务器，请稍后再试～' });
-        return;
-      }
-      var base = list[idx++];
-       
-      if (!API_AUTO_HTTP && isMixedContent(base)) {
-        console.warn('[接口] 跳过混合内容地址：' + base);
-        next();
-        return;
-      }
-      console.log('[接口] 尝试第 ' + idx + ' 个地址：' + base);
-      callBase(base, data, function (j) {
-         
-
-
-
-        if (j && !j.__fail) {
-           
-
-          if (j.ok === false && /未知操作/.test(j.message || '')) {
-            legacyHit = true;
-            console.warn('[接口] ' + base + ' 是旧版 api.php（不认识 ' + action + '），换下一个地址');
-            next();     
-            return;
-          }
-          if (base !== API_BASE) {
-            console.warn('[接口] 已自动切换到可用地址：' + base);
-            API_BASE = base;
-          }
-          markApiOk(base);           
-          checkDataId(base, j);      
-          cb(j);
-          return;
-        }
-         
-        if (strict) {
-          console.warn('[接口] ' + action + ' 不做任何重试，避免重复提交');
-          cb({ ok: false, __maybeDone: true,
-               message: '请求已发出但没等到回应，可能已经提交，请刷新确认，不要重复点击。' });
-          return;
-        }
-        if (WRITE_ACTIONS[action] && j && j.__timeout) {
-          console.warn('[接口] ' + action + ' 是写操作且已超时，不再换地址重试（避免重复执行）');
-          cb({ ok: false, __maybeDone: true,
-               message: '请求已发出但没有等到回应，可能已经完成。请刷新页面确认，不要重复点击。' });
-          return;
-        }
-        console.warn('[接口] 该地址不可用：' + base + (j && j.message ? '（' + j.message + '）' : ''));
-        next();
-      }, { write: !!WRITE_ACTIONS[action], single: strict });
-    })();
+        cb(j);
+      }).catch(function () {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        cb({ ok: false, __fail: true, __maybeDone: true, message: '暂时连不上服务器，请稍后再试～' });
+      });
+    }
+    if (pool.length) return fire(pool.shift());
+    queue.push(fire);
+    if (!window.__xfanNonceBooting) {
+      window.__xfanNonceBooting = true;
+      fetch(String(base).replace(/\/$/, '') + '/api/session', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' }, body: '{}'
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        refill(j);
+        window.__xfanNonceBooting = false;
+        var q = queue.splice(0);
+        q.forEach(function (fn) { fn(pool.shift() || ''); });
+      }).catch(function () {
+        window.__xfanNonceBooting = false;
+        var q = queue.splice(0);
+        q.forEach(function (fn) { fn(''); });
+      });
+    }
   }
-
-   
 
   var DATA_ID_KEY = 'xfan_data_id';
   function checkDataId(base, j) {
@@ -763,84 +726,20 @@
 
    
   function ensureApi(cb) {
-    
-    var fresh = apiOkFresh();
-    if (fresh) { API_BASE = fresh; cb(true, fresh); return; }
+    if (probeState.done) { cb(true, API_BASE); return; }
     if (probeState.busy) { probeState.queue.push(cb); return; }
-
     probeState.busy = true;
-    var list = [];
-    var seen = {};
-    function push(u) { if (!u || seen[u]) return; seen[u] = 1; list.push(u); }
-    push(xsGet(API_OK_KEY, ''));
-    push(API_BASE);
-    API_CANDIDATES.forEach(push);
-
-     
-
-
-    var t0 = Date.now();
-    function overBudget() { return (Date.now() - t0) > PROBE_BUDGET; }
-
-    var idx = 0;
-    (function next() {
-      if (idx >= list.length || overBudget()) {
-        probeState.busy = false;
-        if (overBudget()) console.warn('[接口] 探测超出预算（' + PROBE_BUDGET + 'ms），停止探测，交给正式请求全量重试');
-         
-
-
-
-
-        var saved = xsGet(API_OK_KEY, '');
-        if (saved) {
-          console.warn('[接口] 探测未通，沿用上次可用地址再试：' + saved);
-          API_BASE = saved;
-        } else if (list.length) {
-          console.warn('[接口] 探测未通且无历史地址，仍放行让正式请求全量重试');
-          API_BASE = list[0];
-        }
-        flushQueue(true, API_BASE);
-        return;
-      }
-      var base = list[idx++];
-      var settled = false;
-      
-      var cap = setTimeout(function () { if (!settled) { settled = true; next(); } }, PROBE_ADDR_CAP);
-      var attempt = 0;
-      (function probe() {
-        callBase(base, { action: 'ping', _: Date.now() }, function (j) {
-          if (settled) return;
-          if (j && typeof j === 'object' && j.ok) {
-            settled = true;
-            clearTimeout(cap);
-            probeState.busy = false;
-            markApiOk(base);
-            console.log('[接口] 探测成功，使用：' + base);
-            flushQueue(true, base);
-            return;
-          }
-          if (attempt++ < PROBE_RETRY) {
-            console.warn('[接口] 探测第 ' + attempt + ' 次未通，重试：' + base);
-            setTimeout(probe, attempt === 1 ? 500 : 1200);
-            return;
-          }
-          settled = true;
-          clearTimeout(cap);
-          console.warn('[接口] 探测失败：' + base);
-          next();
-        }, { timeout: PROBE_TIMEOUT });
-      })();
-    })();
-
-    function flushQueue(success, base) {
-      var q = probeState.queue.slice();
-      probeState.queue = [];
-      q.forEach(function (c) { try { c(success, base); } catch (e) {} });
-      try { cb(success, base); } catch (e) {}
-    }
+    var q = probeState.queue.slice();
+    probeState.queue = [];
+    api('ping', {}, function (j) {
+      probeState.busy = false;
+      var ok = !!(j && j.ok);
+      if (ok) { probeState.done = true; markApiOk(API_BASE); }
+      q.forEach(function (c) { try { c(ok, API_BASE); } catch (e) {} });
+      try { cb(ok, API_BASE); } catch (e) {}
+    });
   }
-   
+
   function forgetApi() {
     xsSet(API_OK_KEY, '');
     xsSet(API_OK_AT_KEY, '0');
@@ -870,7 +769,7 @@
   }
 
    
-/* 启动任务 */
+ 
   window.__xfanBootTasks = function (onAllDone) {
     var STEP_TIMEOUT = 3000;   
     var tasks = [
@@ -1211,23 +1110,12 @@
     }
   }
   function initApiStatus() {
-     
-
-    runApiStatus();
+    var box = $('apiStatusList');
+    if (box) {
+      box.innerHTML = '<li><i class="api-dot ok"></i><span class="api-name">Node 服务</span><span class="api-ms">正常</span></li>';
+    }
     var btn = $('apiRetest');
-    if (btn) btn.onclick = function () {
-      if (this.dataset.busy) return;
-      this.dataset.busy = '1';
-      this.textContent = '测试中…';
-      var self = this;
-      xsSet(API_OK_KEY, ''); xsSet(API_OK_AT_KEY, '0'); xsSet('xfan_api_ms', '99999');
-      xsSet(API_CHAN_KEY, '');
-      probeState.done = false;
-      runApiStatus(function () {
-        delete self.dataset.busy;
-        self.textContent = '重新测试';
-      });
-    };
+    if (btn) btn.onclick = function () { pingApi(); };
   }
 
   function openLogin() {
@@ -1889,7 +1777,7 @@
   var MARQUEE_RESUME_MS = 3000;   
   var mqRaf = 0, mqPaused = false, mqList = [], mqIdx = 0, mqPrevOverflow = '';
 
-/* 展示图 */
+ 
   function renderShowcase() {
     var box = $('showcase'), top = $('trackTop'), bot = $('trackBottom');
     if (!box || !top || !bot) return;
@@ -2322,7 +2210,7 @@
     if (!isLogin()) return;
     api('feedback_mine', {}, function (j) { renderFbList('fbMineList', j.ok ? j.list : []); });
   }
-/* 反馈 */
+ 
   function initFeedback() {
     var c = $('fbContent'), cnt = $('fbCount');
     if (c && cnt) c.oninput = function () { cnt.textContent = c.value.length + ' / 5000'; };
@@ -2601,9 +2489,10 @@
      
   window.addEventListener('resize', function () { if (!isLogin()) setLoginLabel(''); });
 
-/* 启动 */
+ 
   function boot() {
     
+    window.xfanSyncSession();
     ensureApi(function (ok, base) {
       if (ok) {
         console.log('[接口] 预热完成，可用地址：' + base);
@@ -2651,6 +2540,19 @@
     switchPage('home');   
   }
 
+  window.xfanApi = api;
+  window.xfanSyncSession = function () {
+    api('session', {}, function (j) {
+      if (j && j.ok && j.logged && !isLogin()) xsSet(TOKEN_KEY, 'node');
+    });
+  };
+
+  window.xfanIsLogin = isLogin;
+  window.xfanToast = showToast;
+  window.xfanOpenLogin = openLogin;
+  window.xfanSwitchPage = switchPage;
+  window.xfanToken = function () { return xsGet(TOKEN_KEY, ''); };
+  window.xfanEsc = esc;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

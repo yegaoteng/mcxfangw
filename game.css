@@ -1,0 +1,74 @@
+:root{--gp:rgba(20,26,38,.62);--gl:rgba(255,255,255,.12);--gt:#eef3fb;--gd:#9eacc0;--ga:#5fd6a4}
+.lot-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:18px;border:1px solid var(--gl);background:var(--gp);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);margin-bottom:16px}
+.lot-bar b{font-size:22px;color:var(--ga)}
+.lot-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.lot-panel{border-radius:20px;border:1px solid var(--gl);background:var(--gp);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);padding:18px;color:var(--gt)}
+.lot-panel-title{font-size:16px;font-weight:700;margin-bottom:14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lot-panel .hint,.lot-bar .hint{color:var(--gd)}
+.lot-btn{width:100%;margin-top:14px;display:block;text-align:center}
+.xbtn.is-off,.lot-btn.is-off,button.is-off{opacity:.45;filter:grayscale(.85);cursor:not-allowed;pointer-events:none;box-shadow:none}
+.gacha-machine{width:236px;max-width:100%;margin:0 auto 4px;position:relative}
+.gacha-glass{position:relative;height:154px;border-radius:118px 118px 26px 26px;border:3px solid rgba(255,255,255,.28);background:radial-gradient(circle at 32% 22%,rgba(255,255,255,.28),rgba(120,170,220,.10) 62%,rgba(20,30,45,.34));overflow:hidden;box-shadow:inset 0 8px 30px rgba(255,255,255,.16),0 10px 26px rgba(0,0,0,.24)}
+.gacha-shine{position:absolute;left:16%;top:8%;width:34%;height:52%;border-radius:50%;background:linear-gradient(160deg,rgba(255,255,255,.32),transparent);transform:rotate(-22deg);pointer-events:none}
+.gacha-balls{position:absolute;inset:0}
+.gacha-balls i{position:absolute;width:26px;height:26px;border-radius:50%;box-shadow:inset -4px -5px 8px rgba(0,0,0,.22),inset 3px 3px 6px rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.3);transform:translate(-50%,-50%);animation:gbob 2.4s ease-in-out infinite}
+@keyframes gbob{0%,100%{transform:translate(-50%,-50%) rotate(-8deg)}50%{transform:translate(-50%,-62%) rotate(8deg)}}
+.gacha-body{height:92px;margin-top:-3px;border-radius:12px 12px 24px 24px;border:3px solid rgba(255,255,255,.2);background:linear-gradient(180deg,#c9474f,#8d2530);position:relative;box-shadow:inset 0 4px 12px rgba(255,255,255,.2),0 12px 26px rgba(0,0,0,.28)}
+.gacha-knob{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a3,#d79b28);border:3px solid rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center}
+.gacha-knob span{width:5px;height:17px;border-radius:3px;background:#7a4a10;display:block}
+.gacha-slot{position:absolute;left:50%;bottom:11px;transform:translateX(-50%);width:56px;height:30px;border-radius:8px;background:rgba(0,0,0,.42);border:2px solid rgba(255,255,255,.18);overflow:hidden}
+.gacha-capsule{position:absolute;left:50%;top:-42px;transform:translate(-50%,-50%) scale(.4);width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff;opacity:0;box-shadow:inset -4px -5px 10px rgba(0,0,0,.25),0 4px 12px rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.5)}
+.gacha-capsule.drop{animation:gdrop 1s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes gdrop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}45%{opacity:1;transform:translate(-50%,8px) scale(1)}100%{opacity:1;transform:translate(-50%,15px) scale(1)}}
+.gacha-machine.shaking .gacha-glass{animation:gshake .22s linear 5}
+.gacha-machine.shaking .gacha-balls i{animation-duration:.24s}
+.gacha-machine.shaking .gacha-knob{animation:gknob .5s ease-out}
+@keyframes gshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px) rotate(-.5deg)}75%{transform:translateX(3px) rotate(.5deg)}}
+@keyframes gknob{0%{transform:translateX(-50%) rotate(0)}100%{transform:translateX(-50%) rotate(360deg)}}
+.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:340px;margin:0 auto}
+.g9-cell,.g9-center{position:relative;aspect-ratio:1;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.055);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:.22s cubic-bezier(.22,1,.36,1);overflow:hidden}
+.g9-cell::after{content:'';position:absolute;inset:0;border-radius:14px;border:2px solid var(--gc);opacity:.35;pointer-events:none}
+.g9-icon{font-size:27px;line-height:1.1}
+.g9-name{font-size:10px;color:#dce6f4;text-align:center;padding:0 3px;line-height:1.2;max-height:24px;overflow:hidden}
+.g9-grade{font-size:9px;font-weight:700}
+.g9-cell.on{background:rgba(255,255,255,.2);transform:scale(1.045);box-shadow:0 0 22px var(--gc),inset 0 0 18px rgba(255,255,255,.16)}
+.g9-cell.on::after{opacity:1;border-width:3px}
+.g9-cell.win{animation:gwin .5s ease-in-out 2}
+@keyframes gwin{0%,100%{transform:scale(1.045)}50%{transform:scale(1.1)}}
+.g9-center{background:linear-gradient(145deg,#f2c14e,#e8703c);color:#2a1a08;font-weight:800;font-size:15px;letter-spacing:1px;border-color:rgba(255,255,255,.4);box-shadow:0 6px 18px rgba(232,112,60,.35)}
+#resultModal.show,#extractModal.show{display:flex}
+.result-box{text-align:center;min-width:250px;max-width:340px;border-top:4px solid var(--rc,#5fd6a4);padding-top:22px}
+.result-box.pop{animation:rpop .6s cubic-bezier(.22,1,.36,1)}
+@keyframes rpop{0%{transform:scale(.7) translateY(24px);opacity:0}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+.result-grade{font-size:13px;font-weight:800;letter-spacing:3px}
+.result-icon{font-size:72px;line-height:1.3;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+.result-name{font-size:20px;font-weight:700;margin-bottom:4px}
+.result-sub{margin-bottom:18px}
+.bag-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bag-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+.bag-cell{position:relative;aspect-ratio:1;border-radius:7px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.24);box-shadow:inset 0 2px 5px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;cursor:default}
+.bag-cell[data-i]{cursor:pointer}
+.bag-cell[data-i]:hover{border-color:var(--ic);background:rgba(255,255,255,.09)}
+.bag-cell.on{border:2px solid var(--ic);background:rgba(95,214,164,.14);box-shadow:0 0 14px var(--ic)}
+.bag-icon{font-size:23px;line-height:1}
+.bag-num{position:absolute;right:3px;bottom:1px;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000}
+.bag-cell.mini{aspect-ratio:1}
+.bag-cell.mini .bag-icon{font-size:19px}
+.bag-mini{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;max-width:330px;margin:10px 0;cursor:pointer}
+.bag-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.bind-list{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;max-height:150px;overflow:auto}
+.bind-opt{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);cursor:pointer;font-size:13px}
+.bind-opt:hover{background:rgba(255,255,255,.14)}
+.bind-opt.on{background:rgba(95,214,164,.24);border-color:#5fd6a4;color:#c9ffe4}
+.ex-quiz{margin:12px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,.08);text-align:center;font-size:17px;font-weight:700;letter-spacing:1px}
+.lot-h-icon{font-size:20px;margin-right:8px}
+#lotHistory .fb-item,#bagRecords .fb-item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.1);flex-wrap:wrap}
+@media(max-width:760px){.lot-cols{grid-template-columns:1fr}.bag-grid{gap:3px}.bag-icon{font-size:17px}.bag-num{font-size:9px}.g9-icon{font-size:22px}.g9-name{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.gacha-balls i,.gacha-machine.shaking .gacha-glass,.gacha-machine.shaking .gacha-knob,.g9-cell.win,.gacha-capsule.drop,.result-box.pop{animation:none!important}.gacha-capsule.drop{opacity:1;transform:translate(-50%,15px) scale(1)}}
+
+.bind-avatar{width:24px;height:24px;border-radius:4px;image-rendering:pixelated;flex:none;background:rgba(255,255,255,.08)}
+.bind-avatar-box{display:inline-flex;vertical-align:middle;margin-right:6px}
+.bind-avatar-box .bind-avatar{width:28px;height:28px}
+.bind-empty{margin-top:10px;font-size:12px;color:rgba(255,255,255,.62)}
+.bind-link{color:#4ea1ff;cursor:pointer;text-decoration:underline;margin-left:2px}
+.bind-link:hover{color:#8ec8ff}

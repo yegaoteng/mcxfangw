@@ -1,3 +1,4 @@
+/* 授权自检 */
 const AUTH_ORIGIN = 'https://auth.ffurry.cc.cd';
 const SITE_ORIGIN = 'https://mc.xfan.l.cd';
 

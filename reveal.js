@@ -1,4 +1,4 @@
-/* 滚动渐显 */
+ 
 (function () {
   'use strict';
   var SEL = '.page > header, .page > footer, .page > .card, .page > .sec-title, .page > section > *';

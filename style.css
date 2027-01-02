@@ -1,5 +1,5 @@
  
-/* 变量与基础 */
+
 :root {
   --text: #ffffff;
   --text-dim: rgba(255,255,255,0.72);
@@ -84,7 +84,7 @@ body::after {
 }
 .theme-switch-icon svg { display: block; }
 
-/* 顶部导航 */
+
 .topbar {
   position: sticky; top: 1px; z-index: 99; display: flex; justify-content: flex-start;
   align-items: center; flex-wrap: nowrap; gap: 12px;
@@ -120,7 +120,7 @@ body::after {
 .page.active { display: block; }
  
 .page.active > section,
-/* 卡片与玻璃 */
+
 .page.active > .card {
   animation: pageIn .3s cubic-bezier(.22, .9, .28, 1) both;
 }
@@ -186,14 +186,14 @@ header.hero { text-align: center; padding: 52px 28px 44px; border-radius: 38px; 
 .time-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
 .time-tab { padding: 7px 18px; border-radius: 18px; cursor: pointer; background: var(--glass-bg); border: 1px solid transparent; font-size: 14px; color: var(--text); transition: 0.25s; }
 .time-tab.active { background: var(--accent); color: #fff; border-color: transparent; }
-/* 监控图表 */
+
 .chart-card { padding: 24px; margin-bottom: 24px; }
 .chart-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; }
 .chart-wrapper { position: relative; height: 250px; }
 .chart-wrapper canvas { width: 100% !important; height: 100% !important; }
 
 
-/* 响应式 */
+
 @media (max-width: 720px) {
   .wrap { padding: 0 14px; }
    
@@ -220,7 +220,7 @@ header.hero { text-align: center; padding: 52px 28px 44px; border-radius: 38px; 
 }
 
  
-/* 首屏加载 */
+
 #bg-loader {
   position: fixed;
   inset: 0;
@@ -526,7 +526,7 @@ transition: background .25s; font-family: inherit;
 .hint { font-size: 12px; color: var(--text-dim); margin-top: 8px; line-height: 1.7; }
  
  
-/* 弹窗 */
+
 .xmodal {
 position: fixed; inset: 0; z-index: 10000; display: none; align-items: center; justify-content: center;
 padding: 20px; background: rgba(0,0,0,.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
@@ -979,7 +979,7 @@ html.solid-on .topbar {
  
 html.is-scrolling .liquid-glass { transition: none !important; }
 
-/* 滚动渐显 */
+
 .reveal { opacity: 0; }
 .reveal.in { animation: revealUp .62s cubic-bezier(.22,.9,.28,1) both; }
 .liquid-glass.reveal.in, [data-liquid].reveal.in { animation-name: revealFade; }

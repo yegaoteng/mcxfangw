@@ -8,10 +8,11 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="game.css">
 </head>
 <body data-theme="light">
 
-<!-- 首屏加载 -->
+
 <div id="bg-loader" role="status" aria-label="加载中">
   <div class="boot-spinner"></div>
 </div>
@@ -28,12 +29,13 @@
 
 <canvas id="float-layer" aria-hidden="true"></canvas>
 
-<!-- 顶部导航 -->
+
 <div class="topbar wrap">
   <div class="nav-scroll" id="navScroll">
     <div class="nav-tab active" data-page="home">首页</div>
     <div class="nav-tab" data-page="monitor">监控</div>
     <div class="nav-tab" data-page="feedback">反馈</div>
+    <div class="nav-tab" data-page="lottery">抽奖</div>
     <div class="nav-tab" data-page="more">更多</div>
 
     <div class="nav-tab nav-user" id="navUser" data-page="me" title="登录 / 我的">登录 / 注册</div>
@@ -58,7 +60,7 @@
   <button type="button" class="survey-close" id="surveyClose" title="暂时隐藏">×</button>
 </div>
 
-<!-- 侧边栏 -->
+
 <div class="side-mask" id="sideMask"></div>
 
 <aside class="sidebar" id="sidebar">
@@ -90,7 +92,7 @@
 
 <div class="wrap">
 
-<!-- 首页 -->
+
   <div class="page active" id="page-home">
     <header class="hero liquid-glass">
       <div class="icon">
@@ -133,10 +135,10 @@
     <section>
       <div class="sec-title">MuoniumPlayer 模组下载</div>
       <div class="card liquid-glass mod-dl">
-        <p class="mod-dl-desc">这是一款可在游戏中播放音乐，同时有3D歌词显示的音乐播放器，支持酷狗/网易云等账号，账号完全存储在本机，不保证下载链接为最新版，以官方为主。v3.2.6更新日期2027/01/01</p>
+        <p class="mod-dl-desc">这是一款可在游戏中播放音乐，同时有3D歌词显示的音乐播放器，支持酷狗/网易云等账号，账号完全存储在本机，不保证下载链接为最新版，以官方为主。v2.7.5更新日期2026/12/10</p>
         <div class="mod-dl-btns">
-          <a class="mod-dl-btn" data-liquid href="https://yun.135153.xyz/f/v42UJ/MuoniumPlayer-1.21.11-fabric-3.2.6.jar" download target="_blank" rel="noopener">1.21.11fabric版</a>
-          <a class="mod-dl-btn" data-liquid href="https://yun.135153.xyz/f/8k4fN/MuoniumPlayer-1.21.11-neoforge-3.2.6%281%29.jar" download target="_blank" rel="noopener">1.21.11neoforge版</a>
+          <a class="mod-dl-btn" data-liquid href="https://yun.135153.xyz/f/MmZs1/MuoniumPlayer-1.21.11-fabric-2.7.5.jar" download target="_blank" rel="noopener">1.21.11fabric版</a>
+          <a class="mod-dl-btn" data-liquid href="https://yun.135153.xyz/f/XNzs2/MuoniumPlayer-1.21.11-neoforge-2.7.5.jar" download target="_blank" rel="noopener">1.21.11neoforge版</a>
           <a class="mod-dl-btn" data-liquid href="https://melodifymc.cc.cd/" target="_blank" rel="noopener">官方网站</a>
         </div>
       </div>
@@ -197,7 +199,7 @@
     </footer>
   </div>
 
-<!-- 监控 -->
+
   <div class="page" id="page-monitor">
     <section style="padding-top:20px;">
       <div class="sec-title">服务器监控</div>
@@ -223,7 +225,7 @@
     </section>
   </div>
 
-<!-- 更多 -->
+
   <div class="page" id="page-more">
     <section style="padding-top:20px;">
       <div class="sec-title">更多</div>
@@ -238,7 +240,7 @@
     </section>
   </div>
 
-<!-- 反馈 -->
+
   <div class="page" id="page-feedback">
     <section style="padding-top:20px;">
       <div class="sec-title">反馈 / 申诉</div>
@@ -271,7 +273,7 @@
     </section>
   </div>
 
-<!-- 我的 -->
+
   <div class="page" id="page-me">
     <section style="padding-top:20px;">
       <div class="sec-title">我的</div>
@@ -339,6 +341,33 @@
           <div id="meFbList" class="fb-mine-list"><div class="hint">暂无记录</div></div>
         </div>
 
+        <div class="me-block">
+          <div class="me-block-title">背包 <span class="hint" id="meBagCount">0 / 36 格</span></div>
+          <div class="bag-mini" id="meBagMini"></div>
+          <button class="xbtn" id="meBagOpen">进入背包</button>
+          <div class="hint">抽奖获得的物品会放进背包，可提取到游戏内（支持离线暂存）</div>
+        </div>
+
+        <div class="me-block">
+          <div class="me-block-title">玩家绑定</div>
+          <div id="bindLocked" style="display:none">
+            <div class="v-line"><span id="bindAvatar" class="bind-avatar-box"></span><span class="v-label">已绑定游戏名：</span><span id="bindName">--</span></div>
+            <div class="hint">绑定后不可进行更改，提取物品将发送到这个游戏名</div>
+          </div>
+          <div id="bindForm">
+            <div class="hint" style="margin-bottom:8px">绑定后不可进行更改，请确认是你自己的游戏账号</div>
+            <div class="find-row">
+              <input class="xinput" id="bindSearch" placeholder="搜索已注册的游戏名">
+              <button class="xbtn xbtn-sm" id="bindSearchBtn">搜索</button>
+            </div>
+            <div class="bind-list" id="bindList"></div>
+            <input class="xinput" id="bindPass" type="password" placeholder="该游戏账号的密码" autocomplete="off">
+            <button class="xbtn" id="bindSubmit">确认绑定</button>
+            <div class="xmsg" id="bindMsg"></div>
+            <div class="bind-empty">没有你的游戏名？请<span class="bind-link" id="bindToFeedback">前往反馈</span></div>
+          </div>
+        </div>
+
         <button class="xbtn xbtn-gray" id="meLogout">退出登录</button>
       </div>
     </section>
@@ -346,7 +375,100 @@
 </div>
 
 
-<!-- 浮动控件 -->
+<div class="page" id="page-lottery">
+  <section style="padding-top:20px;">
+    <div class="sec-title">抽奖</div>
+    <div class="lot-bar liquid-glass">
+      <div><span class="v-label">当前积分</span> <b id="lotPoints">0</b></div>
+      <div class="hint">积分可通过每日签到获得，抽奖结果由服务端判定</div>
+    </div>
+    <div class="lot-cols">
+      <div class="lot-panel liquid-glass">
+        <div class="lot-panel-title">扭蛋机 <span class="hint">500 积分 / 次</span></div>
+        <div class="gacha-machine" id="gachaMachine">
+          <div class="gacha-glass">
+            <div class="gacha-balls" id="gachaBalls"></div>
+            <div class="gacha-shine"></div>
+          </div>
+          <div class="gacha-body">
+            <div class="gacha-knob" id="gachaKnob"><span></span></div>
+            <div class="gacha-slot"><div class="gacha-capsule" id="gachaCapsule"></div></div>
+          </div>
+        </div>
+        <button class="xbtn lot-btn" id="gachaBtn" disabled>扭一次 · 500 积分</button>
+        <div class="hint" id="gachaHint">登录后才能抽奖</div>
+      </div>
+      <div class="lot-panel liquid-glass">
+        <div class="lot-panel-title">九宫格奖池 <span class="hint">600 积分 / 次</span></div>
+        <div class="grid9" id="grid9"></div>
+        <button class="xbtn lot-btn" id="gridBtn" disabled>抽一次 · 600 积分</button>
+        <div class="hint" id="gridHint">消耗更高，奖池整体品质也更高</div>
+      </div>
+    </div>
+    <div class="lot-panel liquid-glass" style="margin-top:16px">
+      <div class="lot-panel-title">最近抽奖</div>
+      <div id="lotHistory" class="fb-mine-list"><div class="hint">暂无记录</div></div>
+    </div>
+  </section>
+</div>
+
+<div class="page" id="page-bag">
+  <section style="padding-top:20px;">
+    <div class="bag-head">
+      <div class="sec-title">背包</div>
+      <button class="xbtn xbtn-sm xbtn-gray" id="bagBack">返回我的</button>
+    </div>
+    <div class="lot-bar liquid-glass">
+      <div id="bagBound">未绑定游戏名</div>
+      <div class="hint">相同物品自动叠加，每格最多 64 个；提取不在线时由插件暂存，上线后自动发放</div>
+    </div>
+    <div class="lot-panel liquid-glass">
+      <div class="lot-panel-title">物品栏 <span class="hint" id="bagCount">0 / 36 格</span></div>
+      <div class="bag-grid" id="bagGrid"></div>
+      <div class="bag-actions">
+        <button class="xbtn xbtn-sm xbtn-gray" id="bagSelAll">全选</button>
+        <button class="xbtn xbtn-sm xbtn-gray" id="bagSelNone">取消选择</button>
+        <button class="xbtn xbtn-sm" id="bagExtract" disabled>批量提取</button>
+        <span class="hint" id="bagSelInfo">已选 0 格</span>
+      </div>
+    </div>
+    <div class="lot-panel liquid-glass" style="margin-top:16px">
+      <div class="lot-panel-title">提取记录</div>
+      <div id="bagRecords" class="fb-mine-list"><div class="hint">暂无记录</div></div>
+    </div>
+  </section>
+</div>
+
+<div class="xmodal" id="resultModal">
+  <div class="xmodal-box result-box" id="resultBox">
+    <div class="result-grade" id="resultGrade">普通</div>
+    <div class="result-icon" id="resultIcon">?</div>
+    <div class="result-name" id="resultName">物品</div>
+    <div class="result-sub hint" id="resultSub">已放入背包</div>
+    <button class="xbtn" id="resultClose">收下</button>
+  </div>
+</div>
+
+<div class="xmodal" id="extractModal">
+  <div class="xmodal-box">
+    <div class="xmodal-title">确认提取</div>
+    <div class="hint" id="exItems"></div>
+    <div class="v-line"><span class="v-label">发送到游戏名：</span><span id="exName">--</span></div>
+    <input class="xinput" id="exConfirm" placeholder="再次输入该游戏名以确认">
+    <div class="ex-quiz" id="exQuiz">点击「换一题」获取算术题</div>
+    <div class="find-row">
+      <input class="xinput" id="exAnswer" placeholder="答案" inputmode="numeric">
+      <button class="xbtn xbtn-sm xbtn-gray" id="exNewQuiz">换一题</button>
+    </div>
+    <div class="xmsg" id="exMsg"></div>
+    <div class="find-row" style="margin-top:10px">
+      <button class="xbtn" id="exSubmit">确认提取</button>
+      <button class="xbtn xbtn-gray" id="exCancel">取消</button>
+    </div>
+  </div>
+</div>
+
+
 <div id="scrollRing" class="scroll-ring" role="button" tabindex="-1" title="点击回到顶部" aria-label="浏览进度，点击回到顶部">
   <svg viewBox="0 0 44 44" aria-hidden="true">
     <circle class="sr-bg" cx="22" cy="22" r="19"></circle>
@@ -355,7 +477,7 @@
   <span class="sr-pct" id="srPct">0%</span>
 </div>
 
-<!-- 图片预览 -->
+
 <div id="imgPreview" class="img-preview" hidden>
 <button type="button" class="ip-close" id="ipClose" aria-label="关闭">×</button>
 <button type="button" class="ip-nav ip-prev" id="ipPrev" aria-label="上一张">‹</button>
@@ -365,7 +487,7 @@
 <div class="ip-tip" id="ipTip"></div>
 </div>
 
-<!-- 弹窗 -->
+
 <div id="confirmModal" class="xmodal">
   <div class="xmodal-box">
     <div class="xmodal-title" id="cfTitle">确认</div>
@@ -432,11 +554,15 @@
   </div>
 </div>
 
-<!-- 配置与脚本 -->
+
+<script src="config.js"></script>
 <script src="app.js"></script>
+<script src="lottery.js"></script>
+<script src="bag.js"></script>
+<script src="bind.js"></script>
 <script>
 
-/* 配置 */
+ 
 const BOOT_SPIN_MS = 700;
 
 const FLOAT_ITEMS = [
@@ -476,7 +602,7 @@ var CROSS_YEAR_TARGET = new Date(2027, 0, 1, 0, 0, 0);
 function safeGet(key, def) { try { var v = localStorage.getItem(key); return v !== null ? v : def; } catch(e) { return def; } }
 function safeSet(key, val) { try { localStorage.setItem(key, val); } catch(e) {} }
 
-/* 加载控制 */
+ 
 var loaderEl = document.getElementById('bg-loader');
 var bootStart = Date.now();
 var bootHidden = false;
@@ -498,7 +624,7 @@ window.__xfanLoadStep = function () {};
 window.__xfanLoadFinish = function () {};
 window.__xfanPhaseProgress = function () {};
 
-/* 时钟与倒计时 */
+ 
 function pad2(n) { return String(n).padStart(2, '0'); }
 
 function getNextEve(now) {
@@ -591,7 +717,7 @@ function renderFlip(el, str) {
 tickVisitorTime();
 setInterval(tickVisitorTime, 1000);
 
-/* 页面交互 */
+ 
 (function () {
   var t = null, root = document.documentElement;
   function on() {
@@ -646,7 +772,7 @@ setInterval(tickVisitorTime, 1000);
   upd();
 })();
 
-/* 启动任务 */
+ 
 (function () {
   'use strict';
   if (typeof window.__xfanBootTasks === 'function') {
@@ -668,7 +794,7 @@ setInterval(tickVisitorTime, 1000);
   });
 })();
 
-/* 背景装饰 */
+ 
 (function () {
   'use strict';
   var cv = document.getElementById('cursorDeco');
@@ -1167,7 +1293,7 @@ loadServerStartup();
 queryStatus();
 setInterval(queryStatus, 30000);
 
-/* 监控图表 */
+ 
 let metrics = [];
 let currentRange = '10m';
 const WINDOW_MS = { '10m': 600000, '1h': 3600000, '24h': 86400000, '7d': 604800000, '30d': 2592000000 };
